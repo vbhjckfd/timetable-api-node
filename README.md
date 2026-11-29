@@ -3,6 +3,10 @@
 <!-- mcp-name: io.github.vbhjckfd/lviv-public-transport -->
 
 [![CI](https://img.shields.io/github/actions/workflow/status/vbhjckfd/timetable-api-node/ci.yml?branch=master&logo=github&label=CI)](https://github.com/vbhjckfd/timetable-api-node/actions/workflows/ci.yml)
+[![CodeQL](https://img.shields.io/github/actions/workflow/status/vbhjckfd/timetable-api-node/codeql.yml?branch=master&logo=github&label=CodeQL)](https://github.com/vbhjckfd/timetable-api-node/actions/workflows/codeql.yml)
+[![Release](https://img.shields.io/github/v/release/vbhjckfd/timetable-api-node?logo=github)](https://github.com/vbhjckfd/timetable-api-node/releases/latest)
+[![Last commit](https://img.shields.io/github/last-commit/vbhjckfd/timetable-api-node)](https://github.com/vbhjckfd/timetable-api-node/commits/master)
+[![API docs](https://img.shields.io/badge/API_docs-Swagger_UI-85ea2d?logo=swagger&logoColor=black)](https://vbhjckfd.github.io/timetable-api-node/)
 [![Node.js](https://img.shields.io/badge/node.js-26-43853d?logo=node.js&logoColor=white)](https://github.com/vbhjckfd/timetable-api-node/blob/master/.nvmrc)
 [![License: MIT](https://img.shields.io/github/license/vbhjckfd/timetable-api-node?label=license)](https://github.com/vbhjckfd/timetable-api-node/blob/master/LICENSE)
 [![MCP Registry](https://img.shields.io/badge/MCP_Registry-listed-6366f1?style=flat-square)](https://registry.modelcontextprotocol.io/v0/servers/io.github.vbhjckfd%2Flviv-public-transport/versions)
@@ -603,7 +607,7 @@ Closures, detours and moved stops the city announced that are in force today. Th
 |----------|---------|
 | `GET /health` | `{ status: "ok" }`, or 503 while the timetable store is not loaded. Does not probe the upstream feed. |
 | `GET /ping` | `{}` |
-| `GET /openapi.yaml` (also `/.well-known/openapi.yaml`) | OpenAPI 3.0 description of the REST API. |
+| `GET /openapi.yaml` (also `/.well-known/openapi.yaml`) | OpenAPI 3.0 description of the REST API ([browse in Swagger UI](https://vbhjckfd.github.io/timetable-api-node/)). |
 | `GET /llms.txt`, `GET /INTEGRATION.md` | LLM-oriented overview and the [integration guide](INTEGRATION.md). |
 | `GET /.well-known/ai-plugin.json`, `GET /.well-known/agent.json` | OpenAI plugin manifest and A2A agent card. |
 | `GET /server.json`, `GET /smithery.json` | MCP Registry and Smithery manifests. |

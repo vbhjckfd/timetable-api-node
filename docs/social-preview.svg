@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+  <rect width="1280" height="640" fill="#0f2a4a"/>
+  <g stroke="#1f4a7a" stroke-width="10" fill="none" stroke-linecap="round">
+    <path d="M-20 520 C 200 440, 380 600, 620 500 S 1000 380, 1300 470"/>
+    <path d="M760 -20 C 720 160, 900 260, 860 420 S 900 600, 980 660"/>
+  </g>
+  <g stroke="#f5b700" stroke-width="10" fill="none" stroke-linecap="round">
+    <path d="M-20 580 C 240 500, 420 650, 680 560 S 1060 450, 1300 540"/>
+  </g>
+  <g fill="#ffffff" stroke="#f5b700" stroke-width="6">
+    <circle cx="300" cy="545" r="14"/><circle cx="680" cy="560" r="14"/><circle cx="1060" cy="470" r="14"/>
+  </g>
+  <text x="80" y="170" font-family="Helvetica, Arial, sans-serif" font-size="40" fill="#f5b700" font-weight="700">lad.lviv.ua</text>
+  <text x="80" y="260" font-family="Helvetica, Arial, sans-serif" font-size="76" fill="#ffffff" font-weight="800">Lviv Public Transport</text>
+  <text x="80" y="345" font-family="Helvetica, Arial, sans-serif" font-size="76" fill="#ffffff" font-weight="800">API + MCP server</text>
+  <text x="80" y="420" font-family="Helvetica, Arial, sans-serif" font-size="32" fill="#b8cbe0">Stops · routes · live vehicles · GTFS · OpenAPI</text>
+</svg>
