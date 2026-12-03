@@ -140,7 +140,7 @@ const walkMinutes = (meters: number): number => Math.ceil(meters / WALK_METERS_P
 /**
  * When to leave, which departure each leg catches and when the trip ends, by
  * the timetable for that day. `depart_at` catches the first departures after
- * it; `arrive_by` the last ones that still arrive in time. Null when the day's
+ * it (`leave_at` is then the latest start that still makes the first one); `arrive_by` the last ones that still arrive in time. Null when the day's
  * service does not cover the trip (after the last departure, or a route
  * without a timetable for that stop).
  */
@@ -186,7 +186,8 @@ export function scheduleTrip(
     }
   }
 
-  const leave = "depart_at" in when ? minutes : result[0].board - walksBefore[0];
+  // Leave just in time for the first departure: waiting at home beats waiting at the stop.
+  const leave = result[0].board - walksBefore[0];
   const arrive = result.at(-1)!.alight + walkAfter;
   return {
     leave_at: hhmm(leave),
