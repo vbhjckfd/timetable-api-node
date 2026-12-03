@@ -1348,6 +1348,126 @@ const toStopObj = (s: {
   lng: normalizeCoordinate(s.lng),
 });
 
+/** `find_routes_between` arguments; also the query of `GET /trip`. */
+export const TRIP_INPUT = z.object({
+  from_stop_id: zStopId().optional().describe("Stop ID where the trip starts. Give this or `from_lat` + `from_lng`."),
+  from_lat: zLatitude("start point").optional(),
+  from_lng: zLongitude("start point").optional(),
+  to_stop_id: zStopId().optional().describe("Stop ID where the trip ends. Give this or `to_lat` + `to_lng`."),
+  to_lat: zLatitude("destination").optional(),
+  to_lng: zLongitude("destination").optional(),
+  depart_at: z
+    .string()
+    .optional()
+    .describe("Leave at this time: \"HH:MM\" Lviv time today, or ISO 8601. Default now. Not together with `arrive_by`."),
+  arrive_by: z
+    .string()
+    .optional()
+    .describe("Arrive by this time: \"HH:MM\" Lviv time today, or ISO 8601. Not together with `depart_at`."),
+});
+
+export type TripInput = z.infer<typeof TRIP_INPUT>;
+export type TripPlan = { data: ToolData<"find_routes_between"> } | { error: string; status: 400 | 404 };
+
+const tripError = (error: string, status: 400 | 404 = 400): TripPlan => ({ error, status });
+
+/** Plans a trip for the MCP tool and the REST endpoint alike. */
+export async function planTrip(args: TripInput): Promise<TripPlan> {
+  const from = tripEnd("from", args.from_stop_id, args.from_lat, args.from_lng);
+  const to = tripEnd("to", args.to_stop_id, args.to_lat, args.to_lng);
+  if (typeof from === "string") return tripError(from);
+  if (typeof to === "string") return tripError(to);
+  if (args.depart_at && args.arrive_by) return tripError("Give `depart_at` or `arrive_by`, not both.");
+  const timeArg = args.arrive_by ?? args.depart_at;
+  const at = timeArg ? parseTripTime(timeArg) : new Date();
+  if (!at) return tripError(`Unreadable time «${timeArg}». Use "HH:MM" (Lviv time today) or ISO 8601, e.g. "2026-10-26T08:30:00+02:00".`);
+  const when = args.arrive_by ? { arrive_by: at } : { depart_at: at };
+  const live = !timeArg;
+
+  const result = searchRoutes(from, to);
+  if (result.missing != null) {
+    return tripError(
+      typeof result.missing === "number"
+        ? NOT_FOUND_HINTS.stop(result.missing)
+        : `No stop within ${POINT_WALK_RADIUS_METERS} m of the ${result.missing === "from" ? "start" : "destination"} point. Check the coordinates are in Lviv, or pick a stop with get_stops_around_location.`,
+      404,
+    );
+  }
+  const endpoint = (e: { code: number; name?: string; codes: number[] }, end: TripEnd) => ({
+    id: String(e.code),
+    name: e.name ?? null,
+    stop_ids: e.codes.map(String),
+    ...(typeof end === "number" ? {} : { point: end }),
+  });
+  const leg = (o: TripLeg) => ({
+    route: o.route,
+    vehicle_type: o.vehicle_type,
+    direction: o.direction,
+    destination: o.destination,
+    board_stop: toStopObj(o.board_stop),
+    alight_stop: toStopObj(o.alight_stop),
+    stops_count: o.stops_count,
+  });
+  const scheduleLeg = (o: TripLeg) => ({
+    route_id: o.route_id,
+    board_code: o.board_stop.code,
+    alight_code: o.alight_stop.code,
+    stops_count: o.stops_count,
+  });
+  const transferOptions = result.transfer_options ?? [];
+
+  // Live lookups are per boarding stop, shared between options boarding there.
+  const departures = live ? liveDeparturesLoader() : null;
+  const nextDepartures = async (o: TripLeg) =>
+    departures ? { next_departures: await departures(o) } : {};
+
+  const options = await Promise.all(
+    result.options.map(async (o, i) => ({
+      ...leg(o),
+      walk_to_board_meters: o.walk_to_board_meters,
+      walk_from_alight_meters: o.walk_from_alight_meters,
+      schedule: scheduleTrip(
+        [scheduleLeg(o)],
+        { to_board_meters: o.walk_to_board_meters, transfer_meters: [], from_alight_meters: o.walk_from_alight_meters },
+        when,
+      ),
+      ...(i < MAX_LIVE_OPTIONS ? await nextDepartures(o) : {}),
+    })),
+  );
+  const transfers = await Promise.all(
+    transferOptions.map(async (t) => ({
+      legs: t.legs.map(leg),
+      transfer_walk_meters: t.transfer_walk_meters,
+      stops_count: t.stops_count,
+      walk_to_board_meters: t.walk_to_board_meters,
+      walk_from_alight_meters: t.walk_from_alight_meters,
+      schedule: scheduleTrip(
+        t.legs.map(scheduleLeg),
+        { to_board_meters: t.walk_to_board_meters, transfer_meters: [t.transfer_walk_meters], from_alight_meters: t.walk_from_alight_meters },
+        when,
+      ),
+      ...(await nextDepartures(t.legs[0])),
+    })),
+  );
+
+  return {
+    data: {
+      from: endpoint(result.from, from),
+      to: endpoint(result.to, to),
+      timing: { mode: args.arrive_by ? "arrive_by" : "depart_at", at: hhmmAt(at) },
+      options,
+      transfer_options: transfers,
+      map_stops: bestTripStops(result.options[0], transferOptions[0]),
+      ...(result.walk_meters != null ? { walk_meters: result.walk_meters } : {}),
+      ...tripDisruptionsField(
+        [...result.options, ...transferOptions.flatMap((t) => t.legs)],
+        [...result.from.codes, ...result.to.codes],
+      ),
+      updated_at: new Date().toISOString(),
+    },
+  };
+}
+
 /** Live departures are looked up for this many direct options; transfer options are capped by the search. */
 const MAX_LIVE_OPTIONS = 5;
 const MAX_NEXT_DEPARTURES = 3;
@@ -1535,117 +1655,14 @@ function registerTools(server: McpServer): void {
         "`walk_meters` is set when the two ends are within a 300 m walk of each other: no ride is searched then, so tell the user to walk. Otherwise both lists empty means the trip needs two or more transfers. " +
         "Get stop IDs with `search_stops` or `get_stops_around_location`.",
       annotations: { ...TOOL_ANNOTATIONS, title: "Find Routes Between Stops" },
-      inputSchema: z.object({
-        from_stop_id: zStopId().optional().describe("Stop ID where the trip starts. Give this or `from_lat` + `from_lng`."),
-        from_lat: zLatitude("start point").optional(),
-        from_lng: zLongitude("start point").optional(),
-        to_stop_id: zStopId().optional().describe("Stop ID where the trip ends. Give this or `to_lat` + `to_lng`."),
-        to_lat: zLatitude("destination").optional(),
-        to_lng: zLongitude("destination").optional(),
-        depart_at: z
-          .string()
-          .optional()
-          .describe("Leave at this time: \"HH:MM\" Lviv time today, or ISO 8601. Default now. Not together with `arrive_by`."),
-        arrive_by: z
-          .string()
-          .optional()
-          .describe("Arrive by this time: \"HH:MM\" Lviv time today, or ISO 8601. Not together with `depart_at`."),
-      }),
+      inputSchema: TRIP_INPUT,
       outputSchema: OUTPUT_SCHEMAS.find_routes_between,
     },
     async (args) => {
       countToolCall("find_routes_between");
-      const from = tripEnd("from", args.from_stop_id, args.from_lat, args.from_lng);
-      const to = tripEnd("to", args.to_stop_id, args.to_lat, args.to_lng);
-      if (typeof from === "string") return toolError(from);
-      if (typeof to === "string") return toolError(to);
-      if (args.depart_at && args.arrive_by) return toolError("Give `depart_at` or `arrive_by`, not both.");
-      const timeArg = args.arrive_by ?? args.depart_at;
-      const at = timeArg ? parseTripTime(timeArg) : new Date();
-      if (!at) return toolError(`Unreadable time «${timeArg}». Use "HH:MM" (Lviv time today) or ISO 8601, e.g. "2026-10-26T08:30:00+02:00".`);
-      const when = args.arrive_by ? { arrive_by: at } : { depart_at: at };
-      const live = !timeArg;
-
-      return cachedTool("find_routes_between", { from, to, depart_at: args.depart_at ?? null, arrive_by: args.arrive_by ?? null }, async () => {
-        const result = searchRoutes(from, to);
-        if (result.missing != null) {
-          return toolError(
-            typeof result.missing === "number"
-              ? NOT_FOUND_HINTS.stop(result.missing)
-              : `No stop within ${POINT_WALK_RADIUS_METERS} m of the ${result.missing === "from" ? "start" : "destination"} point. Check the coordinates are in Lviv, or pick a stop with get_stops_around_location.`,
-          );
-        }
-        const endpoint = (e: { code: number; name?: string; codes: number[] }, end: TripEnd) => ({
-          id: String(e.code),
-          name: e.name ?? null,
-          stop_ids: e.codes.map(String),
-          ...(typeof end === "number" ? {} : { point: end }),
-        });
-        const leg = (o: TripLeg) => ({
-          route: o.route,
-          vehicle_type: o.vehicle_type,
-          direction: o.direction,
-          destination: o.destination,
-          board_stop: toStopObj(o.board_stop),
-          alight_stop: toStopObj(o.alight_stop),
-          stops_count: o.stops_count,
-        });
-        const scheduleLeg = (o: TripLeg) => ({
-          route_id: o.route_id,
-          board_code: o.board_stop.code,
-          alight_code: o.alight_stop.code,
-          stops_count: o.stops_count,
-        });
-        const transferOptions = result.transfer_options ?? [];
-
-        // Live lookups are per boarding stop, shared between options boarding there.
-        const departures = live ? liveDeparturesLoader() : null;
-        const nextDepartures = async (o: TripLeg) =>
-          departures ? { next_departures: await departures(o) } : {};
-
-        const options = await Promise.all(
-          result.options.map(async (o, i) => ({
-            ...leg(o),
-            walk_to_board_meters: o.walk_to_board_meters,
-            walk_from_alight_meters: o.walk_from_alight_meters,
-            schedule: scheduleTrip(
-              [scheduleLeg(o)],
-              { to_board_meters: o.walk_to_board_meters, transfer_meters: [], from_alight_meters: o.walk_from_alight_meters },
-              when,
-            ),
-            ...(i < MAX_LIVE_OPTIONS ? await nextDepartures(o) : {}),
-          })),
-        );
-        const transfers = await Promise.all(
-          transferOptions.map(async (t) => ({
-            legs: t.legs.map(leg),
-            transfer_walk_meters: t.transfer_walk_meters,
-            stops_count: t.stops_count,
-            walk_to_board_meters: t.walk_to_board_meters,
-            walk_from_alight_meters: t.walk_from_alight_meters,
-            schedule: scheduleTrip(
-              t.legs.map(scheduleLeg),
-              { to_board_meters: t.walk_to_board_meters, transfer_meters: [t.transfer_walk_meters], from_alight_meters: t.walk_from_alight_meters },
-              when,
-            ),
-            ...(await nextDepartures(t.legs[0])),
-          })),
-        );
-
-        return ok("find_routes_between", {
-          from: endpoint(result.from, from),
-          to: endpoint(result.to, to),
-          timing: { mode: args.arrive_by ? "arrive_by" : "depart_at", at: hhmmAt(at) },
-          options,
-          transfer_options: transfers,
-          map_stops: bestTripStops(result.options[0], transferOptions[0]),
-          ...(result.walk_meters != null ? { walk_meters: result.walk_meters } : {}),
-          ...tripDisruptionsField(
-            [...result.options, ...transferOptions.flatMap((t) => t.legs)],
-            [...result.from.codes, ...result.to.codes],
-          ),
-          updated_at: new Date().toISOString(),
-        });
+      return cachedTool("find_routes_between", args, async () => {
+        const result = await planTrip(args);
+        return "error" in result ? toolError(result.error) : ok("find_routes_between", result.data);
       });
     },
   );
