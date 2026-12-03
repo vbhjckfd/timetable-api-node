@@ -96,12 +96,12 @@ describe("scheduleTrip", () => {
   const leg2 = { route_id: "R2", board_code: 3, alight_code: 5, stops_count: 2 };
   const walks = (to, from = 0, transfer = []) => ({ to_board_meters: to, transfer_meters: transfer, from_alight_meters: from });
 
-  it("catches the first departure after the walk to the stop", () => {
-    // Leave 07:03, 160 m is 2 min: on the stop at 07:05, next R1 at 07:10.
+  it("catches the first departure after the walk to the stop, leaving just in time for it", () => {
+    // Ready 07:03, 160 m is 2 min: on the stop by 07:05, next R1 at 07:10 — so leave at 07:08.
     expect(scheduleTrip([leg1], walks(160, 80), { depart_at: THU_0703 })).toEqual({
-      leave_at: "07:03",
+      leave_at: "07:08",
       arrive_at: "07:23",
-      total_minutes: 20,
+      total_minutes: 15,
       legs: [{ board_at: "07:10", alight_at: "07:22" }],
     });
   });
@@ -113,7 +113,7 @@ describe("scheduleTrip", () => {
       { board_at: "07:10", alight_at: "07:22" },
       { board_at: "07:35", alight_at: "07:47" },
     ]);
-    expect(trip?.total_minutes).toBe(44);
+    expect(trip?.total_minutes).toBe(39);
   });
 
   it("works back from an arrival time to when to leave", () => {
