@@ -21,6 +21,7 @@ Live GTFS-RT feed: vehicle positions, stop arrivals with ETAs, route shapes, and
 - `GET /vehicle-by-plate/{plate}` — Vehicle ID for a license plate (case, spaces and dashes ignored).
 - `GET /transport?latitude=…&longitude=…` — All active vehicles within 1 km of a coordinate.
 - `GET /disruptions?route=…&stop=…` — Announced closures, detours and moved stops in force today (not in the GTFS feed). Both filters optional.
+- `GET /trip?from_stop_id=…&to_lat=…&to_lng=…` — Routes between two stops or points, direct or with one interchange, with live next departures and a timetable schedule (`depart_at` / `arrive_by` optional). Same as the `find_routes_between` MCP tool.
 
 ## MCP
 

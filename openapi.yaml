@@ -316,6 +316,43 @@ paths:
         '400':
           description: "`stop` is not a numeric code."
 
+  /trip:
+    get:
+      operationId: findRoutesBetween
+      summary: Routes from one place to another, direct or with one interchange
+      description: >
+        The `find_routes_between` MCP tool over REST, with the same arguments
+        and the same `data` payload. Each end is a stop code (`from_stop_id`)
+        or a point (`from_lat` + `from_lng`); a point covers every stop within
+        a 600 m walk. `options` are direct routes, `transfer_options` have one
+        interchange. Every option carries a timetable `schedule`; when planning
+        for now, options also carry live `next_departures`. Pass `depart_at`
+        or `arrive_by` ("HH:MM" Lviv time today, or ISO 8601) to plan for
+        another time.
+      parameters:
+        - { name: from_stop_id, in: query, required: false, description: Start stop code., schema: { type: integer } }
+        - { name: from_lat, in: query, required: false, description: Start latitude (WGS84)., schema: { type: number } }
+        - { name: from_lng, in: query, required: false, description: Start longitude (WGS84)., schema: { type: number } }
+        - { name: to_stop_id, in: query, required: false, description: Destination stop code., schema: { type: integer } }
+        - { name: to_lat, in: query, required: false, description: Destination latitude (WGS84)., schema: { type: number } }
+        - { name: to_lng, in: query, required: false, description: Destination longitude (WGS84)., schema: { type: number } }
+        - { name: depart_at, in: query, required: false, description: 'Leave at this time: "HH:MM" Lviv time or ISO 8601. Default now.', schema: { type: string } }
+        - { name: arrive_by, in: query, required: false, description: 'Arrive by this time: "HH:MM" Lviv time or ISO 8601. Not with `depart_at`.', schema: { type: string } }
+      responses:
+        '200':
+          description: >
+            Trip options: `from`, `to`, `timing`, `options`,
+            `transfer_options`, `map_stops`, optional `walk_meters` and
+            `disruptions`, `updated_at`.
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: An end is missing or given twice, or a time is unreadable.
+        '404':
+          description: Unknown stop, or no stop within walking distance of a point.
+
   /stops.json:
     get:
       operationId: getAllStops

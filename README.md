@@ -601,6 +601,14 @@ Closures, detours and moved stops the city announced that are in force today. Th
 - `route` (Cyrillic or Latin short name) and `stop` (numeric code) are optional filters; with either, only entries touching it are listed.
 - **Response:** `{ disruptions, updated_at }`. Each item: `{ id, kind, reason, since, until, until_text, routes, stops, alternatives, detour, note, source, url }`. `kind` is `suspended`, `detour`, `stop_moved` or `stop_closed`; `routes` and `alternatives` are `{ name, id }` (`name` like `Т33`, `id` the Latin form used in lad.lviv.ua URLs); `detour` is `{ via: [streets], skipped_stops: [codes] }` or `null`.
 
+#### `GET /trip?from_stop_id={code}&to_lat={lat}&to_lng={lng}&arrive_by={HH:MM}`
+
+Routes from one place to another, direct or with one interchange: the `find_routes_between` MCP tool over REST, same arguments as query parameters and the same payload. Not cached.
+
+- Each end is a stop code (`from_stop_id`, `to_stop_id`) or a point (`from_lat` + `from_lng`, `to_lat` + `to_lng`). Optional `depart_at` or `arrive_by`: `HH:MM` Lviv time today, or ISO 8601; default now.
+- **Response:** `{ from, to, timing, options, transfer_options, map_stops, walk_meters?, disruptions?, updated_at }`. Each option has its legs, walks in metres and a timetable `schedule`; planning for now adds live `next_departures`.
+- **Errors:** 400 for a missing, doubled or malformed end or time; 404 for an unknown stop or no stop within walking distance of a point.
+
 ### Service and discovery
 
 | Endpoint | Returns |

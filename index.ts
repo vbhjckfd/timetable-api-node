@@ -29,6 +29,7 @@ import closestTransportAction from "./actions/closestTransportAction.ts";
 import getAllRoutesAction from "./actions/getAllRoutesAction.ts";
 import sitemapAction from "./actions/sitemapAction.ts";
 import getDisruptionsAction from "./actions/getDisruptionsAction.ts";
+import findRoutesBetweenAction from "./actions/findRoutesBetweenAction.ts";
 import {
   buildMcpServerCard,
   handleMcpPostRequest,
@@ -175,6 +176,7 @@ app.get("/vehicle/:vehicleId", vehicleInfoAction);
 app.get("/vehicle-by-plate/:plate", vehicleByPlateAction);
 app.get("/transport", liveDataRateLimiter, closestTransportAction);
 app.get("/disruptions", getDisruptionsAction);
+app.get("/trip", liveDataRateLimiter, findRoutesBetweenAction);
 
 app.get("/sitemap.xml", sitemapAction);
 
