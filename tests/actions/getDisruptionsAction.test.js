@@ -3,10 +3,11 @@ import { makeReqRes } from "../helpers/mockHelpers.js";
 
 vi.mock("../../services/disruptionService.js", () => ({
   activeDisruptions: vi.fn(() => [{ id: "x" }]),
+  upcomingDisruptions: vi.fn(() => [{ id: "later" }]),
 }));
 
 import getDisruptionsAction from "../../actions/getDisruptionsAction.js";
-import { activeDisruptions } from "../../services/disruptionService.js";
+import { activeDisruptions, upcomingDisruptions } from "../../services/disruptionService.js";
 
 beforeEach(() => vi.clearAllMocks());
 
@@ -25,6 +26,14 @@ describe("getDisruptionsAction", () => {
     const { req, res } = makeReqRes({ query: { route: " A34 ", stop: "707" } });
     getDisruptionsAction(req, res);
     expect(activeDisruptions).toHaveBeenCalledWith({ routes: ["A34"], stops: [707] });
+  });
+
+  it("adds announced entries that start later with upcoming=1", () => {
+    const { req, res } = makeReqRes({ query: { upcoming: "1", route: "Т30" } });
+    getDisruptionsAction(req, res);
+    expect(upcomingDisruptions).toHaveBeenCalledWith({ routes: ["Т30"], stops: [] });
+    expect(activeDisruptions).not.toHaveBeenCalled();
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ disruptions: [{ id: "later" }] }));
   });
 
   it("rejects a stop that is not a code", () => {

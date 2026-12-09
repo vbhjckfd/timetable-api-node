@@ -593,12 +593,13 @@ Vehicles within 1 km of a point. Short-cached (10 s).
 
 - **Response:** array of `{ id, route, routeId, direction, vehicle_type, color, location: [lat, lng], bearing, speed, lowfloor }`. `routeId` is usable as `:name` in `/routes/static/:name`; `direction` matches the index into `stops`/`shapes` (0 = outbound, 1 = return, null if unknown). `speed` is m/s or `null`.
 
-#### `GET /disruptions?route={name}&stop={code}`
+#### `GET /disruptions?route={name}&stop={code}&upcoming=1`
 
 Closures, detours and moved stops the city announced that are in force today. The GTFS feed carries none of them. Cached 5 min at the CDN.
 
 - Hand-curated in [`data/disruptions.json`](data/disruptions.json), checked against a schema at startup and in tests; add or edit an entry there and deploy. An entry is served from its `since` day through its `until` day (Kyiv time), so a stale one hides itself.
 - `route` (Cyrillic or Latin short name) and `stop` (numeric code) are optional filters; with either, only entries touching it are listed.
+- `upcoming=1` also lists entries announced for a later day (`since` after today), for posting a change before it starts.
 - **Response:** `{ disruptions, updated_at }`. Each item: `{ id, kind, reason, since, until, until_text, routes, stops, alternatives, detour, note, source, url }`. `kind` is `suspended`, `detour`, `stop_moved` or `stop_closed`; `routes` and `alternatives` are `{ name, id }` (`name` like `Т33`, `id` the Latin form used in lad.lviv.ua URLs); `detour` is `{ via: [streets], skipped_stops: [codes] }` or `null`.
 
 #### `GET /trip?from_stop_id={code}&to_lat={lat}&to_lng={lng}&arrive_by={HH:MM}`

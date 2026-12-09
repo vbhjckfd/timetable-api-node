@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeDisruptions, kyivDate, parseDisruptions, pathCrossesArea, servedFilter, tripDisruptions } from "../../services/disruptionService.js";
+import { activeDisruptions, kyivDate, parseDisruptions, pathCrossesArea, servedFilter, tripDisruptions, upcomingDisruptions } from "../../services/disruptionService.js";
 import raw from "../../data/disruptions.json" with { type: "json" };
 
 const entry = (over = {}) => ({
@@ -70,6 +70,12 @@ describe("activeDisruptions", () => {
     expect(ids(activeDisruptions({ stops: [707] }, today, entries))).toEqual(["stop"]);
     expect(ids(activeDisruptions({ stops: [808] }, today, entries))).toEqual(["skip"]);
     expect(activeDisruptions({}, today, entries)).toEqual([]);
+  });
+
+  it("lists announced entries ahead of their first day with upcoming, still dropping ended ones", () => {
+    const today = at("2026-10-23T10:00:00Z");
+    expect(ids(upcomingDisruptions(undefined, today, entries))).toEqual(["open", "future", "stop", "skip"]);
+    expect(ids(upcomingDisruptions({ routes: ["A34"] }, today, entries))).toEqual(["open", "future"]);
   });
 
   it("formats today's date in Kyiv", () => {

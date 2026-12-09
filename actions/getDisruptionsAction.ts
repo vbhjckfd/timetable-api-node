@@ -1,9 +1,10 @@
 import type { Request, Response } from "express";
-import { activeDisruptions } from "../services/disruptionService.ts";
+import { activeDisruptions, upcomingDisruptions } from "../services/disruptionService.ts";
 
 /**
  * Announced closures, detours and moved stops in force today, optionally only
- * those touching `?route=` or `?stop=`.
+ * those touching `?route=` or `?stop=`. `?upcoming=1` adds the ones that start
+ * on a later day.
  *
  * The list ships with the image, so it is tagged "long" like the docs: only a
  * code-push build changes it. The short TTL is for the date filter, so an
@@ -19,7 +20,8 @@ export default (req: Request, res: Response) => {
   }
 
   const filtered = route || stop;
-  const disruptions = activeDisruptions(
+  const list = req.query.upcoming === "1" ? upcomingDisruptions : activeDisruptions;
+  const disruptions = list(
     filtered ? { routes: route ? [route] : [], stops: stop ? [Number(stop)] : [] } : undefined,
   );
 

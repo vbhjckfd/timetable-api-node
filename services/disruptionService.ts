@@ -100,12 +100,33 @@ export function activeDisruptions(
   entries: Disruption[] = ALL,
 ): Disruption[] {
   const today = kyivDate(now);
-  const active = entries.filter((e) => e.since <= today && (!e.until || today <= e.until));
-  if (!filter) return active;
+  return touching(
+    entries.filter((e) => e.since <= today && (!e.until || today <= e.until)),
+    filter,
+  );
+}
 
+/**
+ * Entries in force today plus those announced for a later day, so a channel
+ * can post a closure before it starts. Filters as activeDisruptions does.
+ */
+export function upcomingDisruptions(
+  filter?: DisruptionFilter,
+  now: Date = new Date(),
+  entries: Disruption[] = ALL,
+): Disruption[] {
+  const today = kyivDate(now);
+  return touching(
+    entries.filter((e) => !e.until || today <= e.until),
+    filter,
+  );
+}
+
+function touching(list: Disruption[], filter?: DisruptionFilter): Disruption[] {
+  if (!filter) return list;
   const ids = new Set([...(filter.routes ?? [])].map((name) => toRoute(String(name)).id));
   const stops = new Set(filter.stops ?? []);
-  return active.filter(
+  return list.filter(
     (e) =>
       e.routes.some((r) => ids.has(r.id)) ||
       e.stops.some((s) => stops.has(s)) ||

@@ -295,6 +295,13 @@ paths:
           schema:
             type: string
             pattern: '^\d+$'
+        - name: upcoming
+          in: query
+          required: false
+          description: "`1` also lists entries announced for a later day (`since` after today)."
+          schema:
+            type: string
+            enum: ['1']
       responses:
         '200':
           description: Disruptions in force today.
