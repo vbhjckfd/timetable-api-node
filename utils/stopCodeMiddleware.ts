@@ -1,8 +1,11 @@
 import type { NextFunction, Request, Response } from "express";
 
 // Some clients (the CityTransportGuide iOS app) send codes with a platform
-// suffix, e.g. "0074-01". The numeric part is the stop code, so redirect to it.
-const SUFFIXED_CODE = /^(\d+)-\d+$/;
+// suffix, e.g. "0074-01". Others percent-encode their own query string into
+// the path, so /stops/694%3F_md%3D1/static arrives with the code "694?_md=1".
+// Either way the leading digits are the stop code, so redirect to them; the
+// stray encoded query is dropped (no route reads it).
+const SUFFIXED_CODE = /^(\d+)(?:-\d+|\?.*)$/s;
 
 export default function validateStopCode(req: Request, res: Response, next: NextFunction): void {
   const raw = String(req.params.code);
