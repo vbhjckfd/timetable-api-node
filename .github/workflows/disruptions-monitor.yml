@@ -18,6 +18,7 @@ concurrency:
 permissions:
   contents: write
   pull-requests: write
+  issues: write
 
 jobs:
   monitor:
@@ -120,6 +121,7 @@ jobs:
         run: npm test
 
       - name: Open or update the pull request
+        id: pr
         if: steps.sources.outputs.changed == 'true' && hashFiles('.monitor/pr-body.md') != ''
         uses: peter-evans/create-pull-request@v7
         with:
@@ -128,6 +130,21 @@ jobs:
           commit-message: "chore(disruptions): update from city sources"
           title: "Disruptions: proposed updates from city sources"
           body-path: .monitor/pr-body.md
+
+      # No data edit means no pull request; the news to read still needs a home,
+      # or the saved state would drop it for good.
+      - name: File news to read in an issue
+        if: steps.pr.outcome == 'success' && steps.pr.outputs.pull-request-number == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Disruptions: city news to read"
+          n=$(gh issue list --state open --search "in:title \"$title\"" --json number -q '.[0].number')
+          if [ -n "$n" ]; then
+            gh issue comment "$n" --body-file .monitor/pr-body.md
+          else
+            gh issue create --title "$title" --body-file .monitor/pr-body.md
+          fi
 
       # Saved only after a run that went through, so a failed one is retried.
       - name: Save monitor state
