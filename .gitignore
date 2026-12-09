@@ -114,3 +114,6 @@ newrelic_agent.log
 
 .cursor
 .claude
+
+# Disruptions monitor scratch (.github/workflows/disruptions-monitor.yml)
+.monitor/

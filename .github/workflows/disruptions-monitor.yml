@@ -1,0 +1,136 @@
+name: Disruptions monitor
+
+# Every two hours: check ZAXID.NET's road-works page and the city council's
+# news, and when something changed, let Claude propose edits to
+# data/disruptions.json as a pull request (branch bot/disruptions) for a person
+# to review. A quiet run stops after scripts/disruptionSources.ts, before any
+# model is asked. Needs the CLAUDE_CODE_OAUTH_TOKEN secret (`claude setup-token`).
+
+on:
+  schedule:
+    - cron: "23 */2 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: disruptions-monitor
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26.x
+          cache: npm
+
+      # What the last successful run saw: the page's update time and the news links.
+      - name: Restore monitor state
+        uses: actions/cache/restore@v4
+        with:
+          path: .monitor/state.json
+          key: disruptions-monitor-${{ github.run_id }}
+          restore-keys: disruptions-monitor-
+
+      - name: Check sources
+        id: sources
+        run: node scripts/disruptionSources.ts .monitor/state.json .monitor
+
+      - name: Install dependencies
+        if: steps.sources.outputs.changed == 'true'
+        run: npm ci
+
+      # An open proposal is built on, not replaced: its edits and its
+      # "needs reading" list carry over to this run.
+      - name: Continue the open proposal
+        if: steps.sources.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(gh pr view bot/disruptions --json state -q .state 2>/dev/null)" = "OPEN" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+            git fetch origin bot/disruptions
+            git merge --no-edit origin/bot/disruptions
+            gh pr view bot/disruptions --json body -q .body > .monitor/previous-pr-body.md
+          fi
+
+      - name: Propose edits with Claude
+        if: steps.sources.outputs.changed == 'true'
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          claude_args: >-
+            --allowedTools "Read,Glob,Grep,Edit,Write,Bash(npx vitest run:*)"
+          prompt: |
+            You keep data/disruptions.json for lad.lviv.ua, Lviv's public transport site:
+            the closures, detours and moved or closed stops of city routes (bus, tram,
+            trolleybus). Riders and trip planning read it, so a wrong entry misleads them;
+            when a source is vague, leave the data alone and say so in the PR body.
+
+            Read:
+            - .monitor/sources.md: ZAXID.NET's road-works article (full text) and the city
+              council news published since the last run (titles only).
+            - data/disruptions.json: the current entries. Its format is the zod schema
+              `zDisruptionEntry` in services/disruptionService.ts; README.md
+              ("GET /disruptions") explains the fields.
+            - .monitor/routes.txt: every route running today (name, type, termini).
+            - .monitor/previous-pr-body.md, if it exists: the open proposal you are continuing.
+
+            Then edit data/disruptions.json:
+            - Add an entry for each public transport change a source states: a route that does
+              not run (`suspended`), runs a different path (`detour`, with `detour.via`
+              streets), or a stop moved or closed. Road works that only affect cars are not
+              entries.
+            - Update an existing entry when a source gives new dates, routes or streets. When
+              a source says a change ended, set `until` to its last day; do not delete entries.
+            - Route names as in routes.txt ("А12", "Т33", "Тр30"). Sources write bare numbers
+              ("автобусні маршрути №12, 17") with the type in words; "55а" is a route of its
+              own only if routes.txt lists it. A route not in routes.txt for a `suspended`
+              entry is expected (the feed drops suspended routes).
+            - `since`/`until` as YYYY-MM-DD (year from context), `until_text` the source's own
+              wording, `reason` a short Ukrainian phrase, `source` "ZAXID.NET" or
+              "Львівська міська рада", `url` the article. Match the style of existing entries.
+            - Never invent stop codes, coordinates (`area`) or streets.
+            Run `npx vitest run tests/services/disruptionService.test.js` and fix any failure.
+
+            Finally write .monitor/pr-body.md (Ukrainian or English, plain Markdown):
+            - "Changes": one line per added or edited entry: its id, what changed, and the
+              source sentence it rests on.
+            - "Needs reading": city council titles that look like transport changes (routes,
+              трамвай, тролейбус, автобус, перекриття, об'їзд) with their links, since their
+              text could not be fetched; keep earlier ones from previous-pr-body.md that are
+              still unhandled.
+            - "Unsure": anything you left alone on purpose, and why.
+            If there is nothing to change and nothing to read, do not write the file.
+
+      - name: Check the data
+        if: steps.sources.outputs.changed == 'true'
+        run: npm test
+
+      - name: Open or update the pull request
+        if: steps.sources.outputs.changed == 'true' && hashFiles('.monitor/pr-body.md') != ''
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: bot/disruptions
+          add-paths: data/disruptions.json
+          commit-message: "chore(disruptions): update from city sources"
+          title: "Disruptions: proposed updates from city sources"
+          body-path: .monitor/pr-body.md
+
+      # Saved only after a run that went through, so a failed one is retried.
+      - name: Save monitor state
+        if: steps.sources.outputs.changed == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .monitor/state.json
+          key: disruptions-monitor-${{ github.run_id }}
