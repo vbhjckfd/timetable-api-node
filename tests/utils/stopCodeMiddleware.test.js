@@ -85,4 +85,29 @@ describe("validateStopCode middleware", () => {
 
     expect(res.redirect).toHaveBeenCalledWith(301, "/stops/74");
   });
+
+  it("redirects a code with a percent-encoded query string to the bare stop code", () => {
+    const req = {
+      params: { code: "694?_md=1" },
+      path: "/stops/694%3F_md%3D1/static",
+      originalUrl: "/stops/694%3F_md%3D1/static",
+    };
+    const res = makeRes();
+    const next = vi.fn();
+
+    validateStopCode(req, res, next);
+
+    expect(res.redirect).toHaveBeenCalledWith(301, "/stops/694/static");
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it("still returns 400 for a non-numeric code carrying an encoded query", () => {
+    const req = { params: { code: "null?x=1" }, path: "/stops/null%3Fx%3D1/static", originalUrl: "/stops/null%3Fx%3D1/static" };
+    const res = makeRes();
+
+    validateStopCode(req, res, vi.fn());
+
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(res.redirect).not.toHaveBeenCalled();
+  });
 });
