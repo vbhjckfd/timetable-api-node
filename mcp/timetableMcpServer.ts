@@ -767,7 +767,7 @@ function buildToolSummary(toolName: ToolName, structured: { data: unknown }): st
         : "";
       if (!data.station) {
         const list = (data.stations ?? []).map((s) => `«${s.name}» (${s.id})`).join(", ");
-        return `Railway stations inside Lviv: ${list}. Timetable only; city tickets are not valid on these trains.${changes}`;
+        return `Railway stations in Lviv and the suburbs a city bus reaches: ${list}. Timetable only; city tickets are not valid on these trains.${changes}`;
       }
       const station = data.station;
       const when = `on ${data.date}${data.after ? ` from ${data.after}` : ""}`;
@@ -1917,7 +1917,7 @@ function registerTools(server: McpServer): void {
     {
       title: "Get City Trains",
       description:
-        "Suburban trains (електрички) calling at the railway stations inside Lviv (Львів-Головний, Приміський, Підзамче, Сихів, Персенківка, Рясне, Брюховичі and others), from the railway's timetable: number, route, time at the station, the train's other calls in the city, and announced cancellations or extra trains. " +
+        "Suburban trains (електрички) calling at the railway stations of Lviv and of the suburbs a city bus reaches (Львів-Головний, Приміський, Підзамче, Сихів, Персенківка, Рясне, Брюховичі, Зимна Вода, Підбірці and others), only trains with two or more calls among them, from the railway's timetable: number, route, time at the station, the train's other calls in the city, and announced cancellations or extra trains. " +
         "Not city transport: no live positions, and Леокарта and city tickets are not valid. " +
         "Omit `station` to list the stations. Times start from now for today unless `after` is given.",
       annotations: { ...TOOL_ANNOTATIONS, title: "Get City Trains" },
@@ -1950,7 +1950,7 @@ function registerTools(server: McpServer): void {
           stations.find((s) => String(s.id) === wanted || s.name.toLowerCase() === wanted) ??
           stations.find((s) => s.name.toLowerCase().includes(wanted));
         if (!match) {
-          return toolError(`No railway station «${station}» inside Lviv. Stations: ${stations.map((s) => s.name).join(", ")}.`);
+          return toolError(`No railway station «${station}» in Lviv or the suburbs a city bus reaches. Stations: ${stations.map((s) => s.name).join(", ")}.`);
         }
         const timetable = stationTimetable(match.id, day)!;
         const calls = from ? timetable.calls.filter((c) => (c.departure ?? c.arrival)! >= from) : timetable.calls;

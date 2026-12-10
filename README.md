@@ -209,7 +209,7 @@ All tools are read-only. Stop IDs are the numeric codes on stop signs, returned 
 | `get_nearby_vehicles` | `latitude`, `longitude`, `radius_meters` (100–1000, default 500), `route`, `limit` (1–50, default 15), `lowfloor_only` (default false) | Live vehicles nearest first, with `destination` and `distance_meters`; `total` counts all in range. |
 | `get_vehicle_info` | `vehicle_id` | One vehicle: position, route, `destination`, plate, upcoming stops (`id`, `name`, ISO times) not yet passed. |
 | `get_disruptions` | `route`, `stop_id` (both optional) | Announced closures, detours (`detour.via` streets) and moved stops in force today. `get_stop_realtime`, `get_route_static`, `get_route_realtime` and `find_routes_between` also add a `disruptions` array when one touches their routes or stops. |
-| `get_city_trains` | `station`, `date`, `after` (all optional) | Suburban trains at railway stations inside Lviv: number, route, time, the train's other calls in the city, announced changes. Without `station`, lists the stations. |
+| `get_city_trains` | `station`, `date`, `after` (all optional) | Suburban trains at railway stations in Lviv and the suburbs a city bus reaches: number, route, time, the train's other calls in the city, announced changes. Without `station`, lists the stations. |
 
 <details>
 <summary><code>get_stop_realtime</code> — example</summary>
@@ -605,7 +605,7 @@ Closures, detours and moved stops the city announced that are in force today. Th
 
 #### `GET /rail?upcoming=1` and `GET /rail/stations/{id}?date={YYYY-MM-DD}`
 
-Suburban trains («Міська електричка») at the railway stations inside the city. Not city transport: timetable only, no live positions, city tickets not valid. Cached 5 min at the CDN.
+Suburban trains («Міська електричка») at the railway stations of Lviv and of the suburbs a city bus reaches (Зимна Вода, Підбірці, Зашків, Завадів, Дубляни), only trains with two or more such calls. Not city transport: timetable only, no live positions, city tickets not valid. Cached 5 min at the CDN.
 
 - Timetable scraped from the railway's ElTrain site into [`data/rail.json`](data/rail.json) by `npm run rail:import` (run by hand and commit; the build never calls the railway). The stations are a fixed list in [`scripts/railImport.ts`](scripts/railImport.ts).
 - Cancellations and extra trains go in [`data/railOverrides.json`](data/railOverrides.json), checked against a schema at startup; served from `since` through `until` like disruptions.

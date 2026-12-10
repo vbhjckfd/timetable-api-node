@@ -84,17 +84,19 @@ export function buildRail(stations: StationInfo[], rowsBySid: Record<number, Sta
   }
   return {
     stations: stations.map((s) => ({ id: s.sid, name: s.name, halt: s.halt, lat: s.lat, lng: s.lng })),
-    trains: [...trains.values()],
+    // A train that calls at one station only (most end at Львів-Головний) is
+    // no ride inside the city.
+    trains: [...trains.values()].filter((t) => t.stops.length >= 2),
   };
 }
 
 const ELTRAIN = "https://swrailway.gov.ua/timetable/eltrain/";
 
 /**
- * The stations and halts inside the Lviv city hromada, by ElTrain id. A fixed
- * list rather than a box on the map: the box takes in Оброшине, Підбірці and
- * Дубляни, which are not Lviv, and the hromada takes in Брюховичі and Рудне,
- * which a box around the city misses.
+ * The stations and halts inside the Lviv city hromada, by ElTrain id, plus
+ * those outside it that a city bus reaches (a stop of a city route within
+ * about 700 m). A fixed list rather than a box on the map: a box takes in
+ * stations no city route goes near and misses Брюховичі and Рудне.
  */
 export const CITY_STATION_IDS = [
   3740, // Львів-Головний
@@ -112,6 +114,11 @@ export const CITY_STATION_IDS = [
   3851, // Персенківка
   3560, // Зубрівська
   4000, // Сихів
+  3656, // Зимна Вода: Рудно, Володимира Великого (А52, А84)
+  3649, // Зашків: Зашків, Музей Коновальця (А58, А59)
+  3629, // Завадів: Завадів, Народний дім (А58)
+  3832, // Підбірці: Підбірці, Сонячна (А61)
+  3521, // Дубляни-Львівські: Муроване, Стадіон (А09)
 ];
 
 async function get(url: string): Promise<string> {

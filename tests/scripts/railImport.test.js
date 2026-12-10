@@ -82,6 +82,14 @@ describe("buildRail", () => {
     expect(trains[0].stops.map((s) => s.station)).toEqual([5001, 3851]);
   });
 
+  it("drops a train that calls at one station only: it is no ride inside the city", () => {
+    const { trains } = buildRail(stations, {
+      5001: [row({ tid: 7, arrival: null, departure: "07:10" }), row({ tid: 8, arrival: "08:00", departure: null })],
+      3851: [row({ tid: 7, arrival: "07:23", departure: "07:25" })],
+    });
+    expect(trains.map((t) => t.id)).toEqual([7]);
+  });
+
   it("keeps whether a stop is a halt (з.п.)", () => {
     const { stations: [halt] } = buildRail([{ sid: 3986, name: "Рясне", halt: true, lat: 49.87, lng: 23.95 }], {});
     expect(halt.halt).toBe(true);
