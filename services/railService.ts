@@ -153,7 +153,8 @@ export interface RailCall {
 export const sameTrain = (number: string, wanted: string): boolean => number === wanted || number.split("/").includes(wanted);
 
 /**
- * The trains calling at a station on a date (Lviv calendar day), in time order:
+ * The trains to board at a station on a date (Lviv calendar day), in time order,
+ * so those with a later call in the city:
  * those whose days and dates take in the date, less announced cancellations,
  * plus announced extra trains. null for a station not on the list.
  */
@@ -177,8 +178,11 @@ export function stationTimetable(
   ];
   const calls: RailCall[] = [];
   for (const t of running) {
-    const here = t.stops.find((s) => s.station === stationId);
-    if (!here) continue;
+    const at = t.stops.findIndex((s) => s.station === stationId);
+    // Its last call in the city (where it ends, or leaves for the suburbs) is
+    // no boarding for a ride in the city.
+    if (at < 0 || at === t.stops.length - 1) continue;
+    const here = t.stops[at];
     calls.push({
       number: t.number,
       route: t.route,

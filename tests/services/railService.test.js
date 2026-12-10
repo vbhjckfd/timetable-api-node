@@ -48,11 +48,12 @@ const data = {
       stops: [
         { station: 5001, arrival: null, departure: "06:50" },
         { station: 3851, arrival: "07:02", departure: "07:04" },
+        { station: 4000, arrival: "07:15", departure: "07:16" },
       ],
     },
     // Valid from next year only.
     { id: 3, number: "6099", route: "Сихів – Ходорів", days: "щоденно", from: "2027-01-01", to: "2027-12-12",
-      stops: [{ station: 3851, arrival: "08:00", departure: "08:01" }] },
+      stops: [{ station: 3851, arrival: "08:00", departure: "08:01" }, { station: 4000, arrival: "08:12", departure: "08:13" }] },
   ],
 };
 
@@ -73,6 +74,12 @@ describe("stationTimetable", () => {
       ],
       change: null,
     });
+  });
+
+  it("leaves out a train with no later call here: nobody boards it for a ride in the city", () => {
+    // 6063 ends at Приміський; Сихів is 6062's last call in the city.
+    expect(stationTimetable(5001, "2026-12-11", data, []).calls.map((c) => c.number)).toEqual(["6062"]);
+    expect(stationTimetable(4000, "2026-12-11", data, []).calls).toEqual([]);
   });
 
   it("leaves out a train on its days off and outside its dates", () => {
@@ -97,8 +104,8 @@ describe("stationTimetable", () => {
           stops: [{ station: 4000, arrival: null, departure: "06:00" }, { station: 3851, arrival: "06:10", departure: null }] },
       },
     ]);
-    const [extra] = stationTimetable(3851, "2026-12-11", data, overrides).calls;
-    expect(extra).toMatchObject({ number: "6031", arrival: "06:10", departure: null, change: "brukhovychi-extra" });
+    const [extra] = stationTimetable(4000, "2026-12-11", data, overrides).calls;
+    expect(extra).toMatchObject({ number: "6031", arrival: null, departure: "06:00", change: "brukhovychi-extra" });
     expect(extra.stops[0]).toEqual({ id: 4000, name: "Сихів", arrival: null, departure: "06:00" });
   });
 
