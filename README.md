@@ -209,6 +209,7 @@ All tools are read-only. Stop IDs are the numeric codes on stop signs, returned 
 | `get_nearby_vehicles` | `latitude`, `longitude`, `radius_meters` (100–1000, default 500), `route`, `limit` (1–50, default 15), `lowfloor_only` (default false) | Live vehicles nearest first, with `destination` and `distance_meters`; `total` counts all in range. |
 | `get_vehicle_info` | `vehicle_id` | One vehicle: position, route, `destination`, plate, upcoming stops (`id`, `name`, ISO times) not yet passed. |
 | `get_disruptions` | `route`, `stop_id` (both optional) | Announced closures, detours (`detour.via` streets) and moved stops in force today. `get_stop_realtime`, `get_route_static`, `get_route_realtime` and `find_routes_between` also add a `disruptions` array when one touches their routes or stops. |
+| `get_city_trains` | `station`, `date`, `after` (all optional) | Suburban trains at railway stations inside Lviv: number, route, time, the train's other calls in the city, announced changes. Without `station`, lists the stations. |
 
 <details>
 <summary><code>get_stop_realtime</code> — example</summary>
@@ -601,6 +602,16 @@ Closures, detours and moved stops the city announced that are in force today. Th
 - `route` (Cyrillic or Latin short name) and `stop` (numeric code) are optional filters; with either, only entries touching it are listed.
 - `upcoming=1` also lists entries announced for a later day (`since` after today), for posting a change before it starts.
 - **Response:** `{ disruptions, updated_at }`. Each item: `{ id, kind, reason, since, until, until_text, routes, stops, alternatives, detour, note, source, url }`. `kind` is `suspended`, `detour`, `stop_moved` or `stop_closed`; `routes` and `alternatives` are `{ name, id }` (`name` like `Т33`, `id` the Latin form used in lad.lviv.ua URLs); `detour` is `{ via: [streets], skipped_stops: [codes] }` or `null`.
+
+#### `GET /rail?upcoming=1` and `GET /rail/stations/{id}?date={YYYY-MM-DD}`
+
+Suburban trains («Міська електричка») at the railway stations inside the city. Not city transport: timetable only, no live positions, city tickets not valid. Cached 5 min at the CDN.
+
+- Timetable scraped from the railway's ElTrain site into [`data/rail.json`](data/rail.json) by `npm run rail:import` (run by hand and commit; the build never calls the railway). The stations are a fixed list in [`scripts/railImport.ts`](scripts/railImport.ts).
+- Cancellations and extra trains go in [`data/railOverrides.json`](data/railOverrides.json), checked against a schema at startup; served from `since` through `until` like disruptions.
+- `/rail` **response:** `{ stations, changes, timetable_scraped_at }`. Each station: `{ id, name, halt, lat, lng }`.
+- `/rail/stations/{id}` **response:** `{ date, station, calls, changes }`. Each call: `{ number, route, days, arrival, departure, stops, change }`, in time order; `stops` are the train's calls inside the city; `change` is the override id that added it. 404 for a station outside the list.
+- `GET /rail/gtfs.zip`: the same timetable as a **GTFS static** feed (agency Львівська залізниця, `route_type` 2), for trip planners such as OpenTripPlanner, MOTIS or Transitous to combine with the city feed. Each trip is the train's part inside the city only; trains with one city stop and trains run «за вказівкою» are left out. Cancellations from `railOverrides.json` become `calendar_dates` removals, extra trains become trips of their own. Built once per process ([`services/railGtfs.ts`](services/railGtfs.ts)); cached 6 h at the CDN. No GTFS-RT: there is no live source for these trains.
 
 #### `GET /trip?from_stop_id={code}&to_lat={lat}&to_lng={lng}&arrive_by={HH:MM}`
 

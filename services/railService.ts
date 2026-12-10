@@ -1,0 +1,195 @@
+/**
+ * «Міська електричка»: the suburban trains that call at stations inside Lviv,
+ * from data/rail.json (scraped by scripts/railImport.ts) with the hand-edited
+ * changes in data/railOverrides.json laid over it.
+ *
+ * There is no live position for these trains: everything here is the
+ * timetable, and a train runs on the days and between the dates it names.
+ */
+import * as z from "zod/v4";
+import rawRail from "../data/rail.json" with { type: "json" };
+import rawOverrides from "../data/railOverrides.json" with { type: "json" };
+
+export interface RailStation {
+  /** ElTrain's station id (`?sid=`). */
+  id: number;
+  name: string;
+  /** A halt (зупинний пункт): a platform with no station building or staff. */
+  halt: boolean;
+  lat: number;
+  lng: number;
+}
+
+export interface RailStop {
+  station: number;
+  /** null where the train starts. */
+  arrival: string | null;
+  /** null where the train ends. */
+  departure: string | null;
+}
+
+export interface RailTrain {
+  /** ElTrain's train id (`?tid=`). */
+  id: number;
+  number: string;
+  /** Its whole run, e.g. "Ходорів – Львів-Приміський"; most of it lies outside the city. */
+  route: string;
+  /** Running days in ElTrain's wording; see runsOn. */
+  days: string;
+  /** The dates, inclusive, this timetable is valid. */
+  from: string;
+  to: string;
+  /** Its calls at stations inside the city only, in order. */
+  stops: RailStop[];
+}
+
+export interface RailData {
+  generated_at: string;
+  stations: RailStation[];
+  trains: RailTrain[];
+}
+
+const WEEKDAYS = ["нд.", "пн.", "вт.", "ср.", "чт.", "пт.", "сб."];
+
+/** The day of the week (0 = Sunday) of a YYYY-MM-DD calendar date. */
+const weekday = (date: string): number => new Date(`${date}T00:00:00Z`).getUTCDay();
+
+function dayList(list: string, days: string): Set<number> {
+  const parts = list.split(/,\s*/);
+  const indexes = parts.map((p) => WEEKDAYS.indexOf(p.trim()));
+  if (indexes.some((i) => i < 0)) throw new Error(`Unreadable running days «${days}»`);
+  return new Set(indexes);
+}
+
+/**
+ * Whether a train with these running days (ElTrain's wording) runs on a date.
+ * «за вказівкою» is a train the railway runs only when it orders one, so it is
+ * never a regular run.
+ */
+export function runsOn(days: string, date: string): boolean {
+  const mask = days.trim();
+  if (mask === "щоденно") return true;
+  if (mask === "за вказівкою") return false;
+  const except = /^крім (.+)$/.exec(mask);
+  if (except) return !dayList(except[1], days).has(weekday(date));
+  const only = /^по (.+)$/.exec(mask);
+  if (only) return dayList(only[1], days).has(weekday(date));
+  throw new Error(`Unreadable running days «${days}»`);
+}
+
+const zIsoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const zTime = z.string().regex(/^\d{2}:\d{2}$/).nullable();
+
+/**
+ * A change the railway announced that ElTrain does not show (yet): a train
+ * cancelled for some days, or an extra or seasonal one. A changed timetable is
+ * a cancellation plus an added train. Edited by hand like data/disruptions.json.
+ */
+export const zRailOverride = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  kind: z.enum(["cancelled", "added"]),
+  reason: z.string().min(1),
+  since: zIsoDate,
+  until: zIsoDate.nullable().default(null),
+  /** For a cancellation: the train numbers it takes off. */
+  trains: z.array(z.string().min(1)).default([]),
+  /** For an added train: its calls at the city's stations, by ElTrain station id. */
+  train: z
+    .object({
+      number: z.string().min(1),
+      route: z.string().min(1),
+      days: z.string().default("щоденно"),
+      stops: z.array(z.object({ station: z.number().int(), arrival: zTime, departure: zTime })).min(1),
+    })
+    .nullable()
+    .default(null),
+  note: z.string().nullable().default(null),
+  source: z.string().nullable().default(null),
+  url: z.url().nullable().default(null),
+});
+
+export type RailOverride = z.infer<typeof zRailOverride>;
+
+/** Throws on a malformed file, so a bad edit fails the deploy instead of a request. */
+export function parseRailOverrides(raw: unknown): RailOverride[] {
+  const entries = z.array(zRailOverride).parse(raw);
+  const ids = new Set<string>();
+  for (const e of entries) {
+    if (ids.has(e.id)) throw new Error(`Duplicate rail override id «${e.id}»`);
+    ids.add(e.id);
+    if (e.until && e.until < e.since) throw new Error(`Rail override «${e.id}» ends before it starts`);
+    if (e.kind === "cancelled" && !e.trains.length) throw new Error(`Rail override «${e.id}» cancels no train`);
+    if (e.kind === "added" && !e.train) throw new Error(`Rail override «${e.id}» adds no train`);
+    if (e.train) runsOn(e.train.days, e.since);
+  }
+  return entries;
+}
+
+const RAIL = rawRail as RailData;
+const OVERRIDES = parseRailOverrides(rawOverrides);
+
+export const railData = (): RailData => RAIL;
+export const railOverrides = (): RailOverride[] => OVERRIDES;
+
+/** The changes in force on a date; with upcoming, also those announced for a later one. */
+export function railChanges(date: string, { upcoming = false } = {}, overrides: RailOverride[] = OVERRIDES): RailOverride[] {
+  return overrides.filter((o) => (upcoming || o.since <= date) && (!o.until || date <= o.until));
+}
+
+export interface RailCall {
+  number: string;
+  route: string;
+  days: string;
+  /** At this station; null where the train starts here. */
+  arrival: string | null;
+  /** At this station; null where the train ends here. */
+  departure: string | null;
+  /** All its calls inside the city, in order, this one among them. */
+  stops: { id: number; name: string; arrival: string | null; departure: string | null }[];
+  /** The id of the announced change that added it, if one did. */
+  change: string | null;
+}
+
+export const sameTrain = (number: string, wanted: string): boolean => number === wanted || number.split("/").includes(wanted);
+
+/**
+ * The trains calling at a station on a date (Lviv calendar day), in time order:
+ * those whose days and dates take in the date, less announced cancellations,
+ * plus announced extra trains. null for a station not on the list.
+ */
+export function stationTimetable(
+  stationId: number,
+  date: string,
+  data: RailData = RAIL,
+  overrides: RailOverride[] = OVERRIDES,
+): { station: RailStation; calls: RailCall[] } | null {
+  const station = data.stations.find((s) => s.id === stationId);
+  if (!station) return null;
+  const names = new Map(data.stations.map((s) => [s.id, s.name]));
+  const inForce = railChanges(date, {}, overrides);
+  const cancelled = inForce.flatMap((o) => (o.kind === "cancelled" ? o.trains : []));
+  const running: (Omit<RailTrain, "id" | "from" | "to"> & { change: string | null })[] = [
+    ...data.trains
+      .filter((t) => t.from <= date && date <= t.to && runsOn(t.days, date))
+      .filter((t) => !cancelled.some((n) => sameTrain(t.number, n)))
+      .map((t) => ({ ...t, change: null })),
+    ...inForce.flatMap((o) => (o.train && runsOn(o.train.days, date) ? [{ ...o.train, change: o.id }] : [])),
+  ];
+  const calls: RailCall[] = [];
+  for (const t of running) {
+    const here = t.stops.find((s) => s.station === stationId);
+    if (!here) continue;
+    calls.push({
+      number: t.number,
+      route: t.route,
+      days: t.days,
+      arrival: here.arrival,
+      departure: here.departure,
+      stops: t.stops.map((s) => ({ id: s.station, name: names.get(s.station) ?? String(s.station), arrival: s.arrival, departure: s.departure })),
+      change: t.change,
+    });
+  }
+  const at = (c: RailCall) => (c.departure ?? c.arrival)!;
+  calls.sort((a, b) => at(a).localeCompare(at(b)));
+  return { station, calls };
+}

@@ -25,6 +25,7 @@ export const TOOL_EXAMPLES: Record<string, string[]> = {
   get_nearby_vehicles: ["What transport is near 49.84, 24.03?", "Low-floor vehicles around me"],
   get_vehicle_info: ["Where is vehicle 12345 heading?"],
   get_disruptions: ["Is bus А34 on a detour?", "Which routes are affected by road works?"],
+  get_city_trains: ["When is the next train from Сихів to the railway station?", "Електричка from Підзамче to Брюховичі"],
 };
 
 /** First sentence of a tool description, without the markdown meant for models. */
@@ -41,6 +42,7 @@ const SKILL_TAGS = (tool: Tool): string[] => {
   if (/route/.test(tool.name)) tags.push("routes");
   if (/location|nearby/.test(tool.name)) tags.push("location");
   if (tool.name === "get_disruptions") tags.push("disruptions");
+  if (tool.name === "get_city_trains") tags.push("rail");
   return tags;
 };
 

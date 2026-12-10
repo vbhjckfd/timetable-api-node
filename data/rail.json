@@ -1,0 +1,2102 @@
+{
+ "generated_at": "2026-12-10T22:45:22.081Z",
+ "stations": [
+  {
+   "id": 3740,
+   "name": "Львів-Головний",
+   "halt": false,
+   "lat": 49.839839,
+   "lng": 23.9940599
+  },
+  {
+   "id": 5001,
+   "name": "Львів-Приміський",
+   "halt": false,
+   "lat": 49.836294,
+   "lng": 23.9949131
+  },
+  {
+   "id": 3838,
+   "name": "Підзамче",
+   "halt": false,
+   "lat": 49.8511313,
+   "lng": 24.0339587
+  },
+  {
+   "id": 3678,
+   "name": "Клепарів",
+   "halt": false,
+   "lat": 49.8554,
+   "lng": 23.9805965
+  },
+  {
+   "id": 3363,
+   "name": "Батарівка",
+   "halt": true,
+   "lat": 49.8644772,
+   "lng": 23.9694107
+  },
+  {
+   "id": 3986,
+   "name": "Рясне",
+   "halt": true,
+   "lat": 49.8758345,
+   "lng": 23.9558339
+  },
+  {
+   "id": 3400,
+   "name": "Брюховичі",
+   "halt": false,
+   "lat": 49.9036629,
+   "lng": 23.9392311
+  },
+  {
+   "id": 3552,
+   "name": "Городоцька",
+   "halt": true,
+   "lat": 49.830924,
+   "lng": 23.9732409
+  },
+  {
+   "id": 3346,
+   "name": "5-й Парк",
+   "halt": true,
+   "lat": 49.8372524,
+   "lng": 23.9547158
+  },
+  {
+   "id": 4004,
+   "name": "Скнилів",
+   "halt": false,
+   "lat": 49.8210482,
+   "lng": 23.9349374
+  },
+  {
+   "id": 3983,
+   "name": "Рудне",
+   "halt": false,
+   "lat": 49.8382704,
+   "lng": 23.9234042
+  },
+  {
+   "id": 3691,
+   "name": "Коновальця",
+   "halt": true,
+   "lat": 49.8233246,
+   "lng": 23.9908576
+  },
+  {
+   "id": 3851,
+   "name": "Персенківка",
+   "halt": false,
+   "lat": 49.8096607,
+   "lng": 24.0304364
+  },
+  {
+   "id": 3560,
+   "name": "Зубрівська",
+   "halt": true,
+   "lat": 49.8007547,
+   "lng": 24.0655732
+  },
+  {
+   "id": 4000,
+   "name": "Сихів",
+   "halt": false,
+   "lat": 49.787454,
+   "lng": 24.0742252
+  }
+ ],
+ "trains": [
+  {
+   "id": 30054,
+   "number": "826",
+   "route": "Львів-Головний – Хмельницький",
+   "days": "крім вт., ср.",
+   "from": "2026-06-28",
+   "to": "2026-12-16",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": null,
+     "departure": "07:00"
+    },
+    {
+     "station": 3838,
+     "arrival": "07:09",
+     "departure": "07:10"
+    }
+   ]
+  },
+  {
+   "id": 31084,
+   "number": "850",
+   "route": "Львів-Головний – Рокитне-Волинське",
+   "days": "за вказівкою",
+   "from": "2026-11-11",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": null,
+     "departure": "07:14"
+    },
+    {
+     "station": 3838,
+     "arrival": "07:25",
+     "departure": "07:28"
+    }
+   ]
+  },
+  {
+   "id": 30649,
+   "number": "6031",
+   "route": "Злочів – Львів-Головний",
+   "days": "щоденно",
+   "from": "2026-11-26",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3838,
+     "arrival": "07:14",
+     "departure": "07:16"
+    },
+    {
+     "station": 3740,
+     "arrival": "07:26",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 30061,
+   "number": "6051",
+   "route": "Стоянів – Львів-Головний",
+   "days": "щоденно",
+   "from": "2026-06-28",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3838,
+     "arrival": "07:23",
+     "departure": "07:25"
+    },
+    {
+     "station": 3740,
+     "arrival": "07:35",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 31274,
+   "number": "826",
+   "route": "Львів-Головний – Хмельницький",
+   "days": "крім вт., ср.",
+   "from": "2026-12-17",
+   "to": "2026-12-25",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": null,
+     "departure": "07:38"
+    },
+    {
+     "station": 3838,
+     "arrival": "07:49",
+     "departure": "07:51"
+    }
+   ]
+  },
+  {
+   "id": 31083,
+   "number": "831/832",
+   "route": "Львів-Головний – Ужгород",
+   "days": "крім вт.",
+   "from": "2026-11-11",
+   "to": "2026-12-25",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": null,
+     "departure": "07:46"
+    }
+   ]
+  },
+  {
+   "id": 30593,
+   "number": "6092/6091",
+   "route": "Рівне – Львів-Головний",
+   "days": "щоденно",
+   "from": "2026-09-24",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3838,
+     "arrival": "07:47",
+     "departure": "07:59"
+    },
+    {
+     "station": 3740,
+     "arrival": "08:10",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 31301,
+   "number": "831/832",
+   "route": "Львів-Головний – Ужгород",
+   "days": "крім вт.",
+   "from": "2026-12-26",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": null,
+     "departure": "08:46"
+    }
+   ]
+  },
+  {
+   "id": 30256,
+   "number": "6042",
+   "route": "Львів-Головний – Тернопіль-Пас.",
+   "days": "щоденно",
+   "from": "2026-06-28",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": null,
+     "departure": "08:49"
+    },
+    {
+     "station": 3838,
+     "arrival": "09:01",
+     "departure": "09:02"
+    }
+   ]
+  },
+  {
+   "id": 30807,
+   "number": "863/864",
+   "route": "Коломия – Рава-Руська",
+   "days": "щоденно",
+   "from": "2026-10-02",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": "09:03",
+     "departure": "09:13"
+    },
+    {
+     "station": 3400,
+     "arrival": "09:32",
+     "departure": "09:33"
+    }
+   ]
+  },
+  {
+   "id": 30841,
+   "number": "6053",
+   "route": "Сокаль – Львів-Головний",
+   "days": "крім нд.",
+   "from": "2026-11-09",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3838,
+     "arrival": "08:57",
+     "departure": "09:00"
+    },
+    {
+     "station": 3740,
+     "arrival": "09:12",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 31009,
+   "number": "6092",
+   "route": "Львів-Головний – Здолбунів-Пас.",
+   "days": "щоденно",
+   "from": "2026-11-02",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": null,
+     "departure": "09:18"
+    },
+    {
+     "station": 3838,
+     "arrival": "09:30",
+     "departure": "09:32"
+    }
+   ]
+  },
+  {
+   "id": 30614,
+   "number": "817/818",
+   "route": "Львів-Головний – Чернівці",
+   "days": "за вказівкою",
+   "from": "2026-09-27",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": null,
+     "departure": "09:20"
+    }
+   ]
+  },
+  {
+   "id": 30450,
+   "number": "822",
+   "route": "Львів-Головний – Рівне",
+   "days": "за вказівкою",
+   "from": "2026-08-01",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": null,
+     "departure": "09:35"
+    },
+    {
+     "station": 3838,
+     "arrival": "09:45",
+     "departure": "09:46"
+    }
+   ]
+  },
+  {
+   "id": 30991,
+   "number": "6002",
+   "route": "Львів-Головний – Рава-Руська",
+   "days": "крім чт., сб.",
+   "from": "2026-11-05",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": null,
+     "departure": "09:40"
+    },
+    {
+     "station": 3678,
+     "arrival": "09:46",
+     "departure": "09:47"
+    },
+    {
+     "station": 3363,
+     "arrival": "09:50",
+     "departure": "09:51"
+    },
+    {
+     "station": 3986,
+     "arrival": "09:54",
+     "departure": "09:55"
+    },
+    {
+     "station": 3400,
+     "arrival": "10:03",
+     "departure": "10:05"
+    }
+   ]
+  },
+  {
+   "id": 30808,
+   "number": "810/809",
+   "route": "Ворохта – Львів-Головний",
+   "days": "за вказівкою",
+   "from": "2025-10-03",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": "09:43",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 30810,
+   "number": "819",
+   "route": "Коломия – Львів-Головний",
+   "days": "за вказівкою",
+   "from": "2025-10-03",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": "09:43",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 29972,
+   "number": "804/803",
+   "route": "Рівне – Львів-Головний",
+   "days": "крім ср.",
+   "from": "2025-06-28",
+   "to": "2027-12-25",
+   "stops": [
+    {
+     "station": 3838,
+     "arrival": "09:38",
+     "departure": "09:40"
+    },
+    {
+     "station": 3740,
+     "arrival": "09:50",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 31292,
+   "number": "804/803",
+   "route": "Рівне – Львів-Головний",
+   "days": "крім ср.",
+   "from": "2026-12-26",
+   "to": "2027-12-31",
+   "stops": [
+    {
+     "station": 3838,
+     "arrival": "09:51",
+     "departure": "09:52"
+    },
+    {
+     "station": 3740,
+     "arrival": "10:02",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 30534,
+   "number": "806/805",
+   "route": "Львів-Головний – Рівне",
+   "days": "по пт., сб., нд.",
+   "from": "2026-09-02",
+   "to": "2026-12-25",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": null,
+     "departure": "10:03"
+    },
+    {
+     "station": 3838,
+     "arrival": "10:13",
+     "departure": "10:15"
+    }
+   ]
+  },
+  {
+   "id": 31309,
+   "number": "806/805",
+   "route": "Львів-Головний – Рівне",
+   "days": "по пт., сб., нд.",
+   "from": "2026-12-26",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": null,
+     "departure": "10:14"
+    },
+    {
+     "station": 3838,
+     "arrival": "10:24",
+     "departure": "10:25"
+    }
+   ]
+  },
+  {
+   "id": 30068,
+   "number": "808/807",
+   "route": "Львів-Головний – Ворохта",
+   "days": "за вказівкою",
+   "from": "2026-06-28",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": null,
+     "departure": "10:48"
+    }
+   ]
+  },
+  {
+   "id": 30878,
+   "number": "846",
+   "route": "Ужгород – Львів-Головний",
+   "days": "крім чт.",
+   "from": "2026-12-26",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": "10:56",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 31263,
+   "number": "846",
+   "route": "Ужгород – Львів-Головний",
+   "days": "крім чт.",
+   "from": "2026-12-07",
+   "to": "2026-12-25",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": "10:56",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 31119,
+   "number": "802/801",
+   "route": "Чернівці – Львів-Головний",
+   "days": "щоденно",
+   "from": "2026-11-10",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": "11:24",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 30997,
+   "number": "6041",
+   "route": "Тернопіль-Пас. – Львів-Головний",
+   "days": "щоденно",
+   "from": "2026-11-02",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3838,
+     "arrival": "11:17",
+     "departure": "11:20"
+    },
+    {
+     "station": 3740,
+     "arrival": "11:32",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 31013,
+   "number": "835/836",
+   "route": "Ужгород – Львів-Головний",
+   "days": "крім вт., ср.",
+   "from": "2026-11-06",
+   "to": "2026-12-25",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": "11:32",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 31294,
+   "number": "835/836",
+   "route": "Ужгород – Львів-Головний",
+   "days": "крім вт., ср.",
+   "from": "2026-12-26",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": "11:32",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 30882,
+   "number": "833",
+   "route": "Львів-Головний – Чоп-Пас.",
+   "days": "крім ср.",
+   "from": "2026-10-21",
+   "to": "2026-12-25",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": null,
+     "departure": "11:33"
+    }
+   ]
+  },
+  {
+   "id": 31300,
+   "number": "833",
+   "route": "Львів-Головний – Чоп-Пас.",
+   "days": "крім ср.",
+   "from": "2026-12-26",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": null,
+     "departure": "11:47"
+    }
+   ]
+  },
+  {
+   "id": 30303,
+   "number": "842",
+   "route": "Львів-Головний – Ковель-Пас.",
+   "days": "за вказівкою",
+   "from": "2026-06-30",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": null,
+     "departure": "12:52"
+    },
+    {
+     "station": 3838,
+     "arrival": "13:02",
+     "departure": "13:03"
+    }
+   ]
+  },
+  {
+   "id": 29947,
+   "number": "866/865",
+   "route": "Коломия – Рава-Руська",
+   "days": "щоденно",
+   "from": "2026-06-28",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3838,
+     "arrival": "13:12",
+     "departure": "13:14"
+    },
+    {
+     "station": 3740,
+     "arrival": "13:24",
+     "departure": "13:36"
+    },
+    {
+     "station": 3400,
+     "arrival": "13:53",
+     "departure": "13:54"
+    }
+   ]
+  },
+  {
+   "id": 30578,
+   "number": "6093",
+   "route": "Здолбунів-Пас. – Львів-Головний",
+   "days": "щоденно",
+   "from": "2026-10-20",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3838,
+     "arrival": "13:42",
+     "departure": "13:44"
+    },
+    {
+     "station": 3740,
+     "arrival": "13:56",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 30992,
+   "number": "6003",
+   "route": "Рава-Руська – Львів-Головний",
+   "days": "крім чт., сб.",
+   "from": "2026-11-05",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3400,
+     "arrival": "13:49",
+     "departure": "13:57"
+    },
+    {
+     "station": 3986,
+     "arrival": "14:04",
+     "departure": "14:05"
+    },
+    {
+     "station": 3363,
+     "arrival": "14:08",
+     "departure": "14:09"
+    },
+    {
+     "station": 3678,
+     "arrival": "14:12",
+     "departure": "14:13"
+    },
+    {
+     "station": 3740,
+     "arrival": "14:18",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 29907,
+   "number": "816/815",
+   "route": "Ворохта – Львів-Головний",
+   "days": "за вказівкою",
+   "from": "2026-06-28",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": "14:25",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 30993,
+   "number": "6004",
+   "route": "Львів-Головний – Рава-Руська",
+   "days": "крім чт., сб.",
+   "from": "2026-11-05",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": null,
+     "departure": "14:43"
+    },
+    {
+     "station": 3678,
+     "arrival": "14:49",
+     "departure": "14:50"
+    },
+    {
+     "station": 3363,
+     "arrival": "14:53",
+     "departure": "14:54"
+    },
+    {
+     "station": 3986,
+     "arrival": "14:57",
+     "departure": "14:58"
+    },
+    {
+     "station": 3400,
+     "arrival": "15:06",
+     "departure": "15:14"
+    }
+   ]
+  },
+  {
+   "id": 31262,
+   "number": "845",
+   "route": "Львів-Головний – Ужгород",
+   "days": "крім ср.",
+   "from": "2026-12-07",
+   "to": "2027-02-06",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": null,
+     "departure": "14:58"
+    }
+   ]
+  },
+  {
+   "id": 29485,
+   "number": "865/866",
+   "route": "Рава-Руська – Коломия",
+   "days": "щоденно",
+   "from": "2026-04-06",
+   "to": "2026-12-25",
+   "stops": [
+    {
+     "station": 3400,
+     "arrival": "15:10",
+     "departure": "15:11"
+    },
+    {
+     "station": 3740,
+     "arrival": "15:28",
+     "departure": "15:38"
+    },
+    {
+     "station": 3838,
+     "arrival": "15:50",
+     "departure": "15:51"
+    }
+   ]
+  },
+  {
+   "id": 31311,
+   "number": "865/866",
+   "route": "Рава-Руська – Коломия",
+   "days": "щоденно",
+   "from": "2026-12-26",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3400,
+     "arrival": "15:10",
+     "departure": "15:11"
+    },
+    {
+     "station": 3740,
+     "arrival": "15:28",
+     "departure": "15:38"
+    },
+    {
+     "station": 3838,
+     "arrival": "15:50",
+     "departure": "15:51"
+    }
+   ]
+  },
+  {
+   "id": 29527,
+   "number": "810/809",
+   "route": "Львів-Головний – Ворохта",
+   "days": "за вказівкою",
+   "from": "2026-06-28",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": null,
+     "departure": "15:51"
+    }
+   ]
+  },
+  {
+   "id": 30999,
+   "number": "806/805",
+   "route": "Рівне – Львів-Головний",
+   "days": "по пт., сб., нд.",
+   "from": "2025-11-02",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3838,
+     "arrival": "16:08",
+     "departure": "16:10"
+    },
+    {
+     "station": 3740,
+     "arrival": "16:20",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 30886,
+   "number": "804/803",
+   "route": "Львів-Головний – Рівне",
+   "days": "крім ср.",
+   "from": "2026-10-20",
+   "to": "2026-12-25",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": null,
+     "departure": "16:33"
+    },
+    {
+     "station": 3838,
+     "arrival": "16:43",
+     "departure": "16:45"
+    }
+   ]
+  },
+  {
+   "id": 31303,
+   "number": "804/803",
+   "route": "Львів-Головний – Рівне",
+   "days": "крім ср.",
+   "from": "2026-12-26",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": null,
+     "departure": "16:33"
+    },
+    {
+     "station": 3838,
+     "arrival": "16:42",
+     "departure": "16:45"
+    }
+   ]
+  },
+  {
+   "id": 30259,
+   "number": "6046",
+   "route": "Львів-Головний – Тернопіль-Пас.",
+   "days": "щоденно",
+   "from": "2026-06-28",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": null,
+     "departure": "16:48"
+    },
+    {
+     "station": 3838,
+     "arrival": "17:00",
+     "departure": "17:01"
+    }
+   ]
+  },
+  {
+   "id": 31125,
+   "number": "802/801",
+   "route": "Львів-Головний – Чернівці",
+   "days": "щоденно",
+   "from": "2026-11-10",
+   "to": "2026-12-25",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": null,
+     "departure": "17:06"
+    }
+   ]
+  },
+  {
+   "id": 31365,
+   "number": "802/801",
+   "route": "Львів-Головний – Чернівці",
+   "days": "щоденно",
+   "from": "2026-12-26",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": null,
+     "departure": "17:06"
+    }
+   ]
+  },
+  {
+   "id": 31305,
+   "number": "825",
+   "route": "Хмельницький – Львів-Головний",
+   "days": "крім вт., ср.",
+   "from": "2026-12-26",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3838,
+     "arrival": "17:05",
+     "departure": "17:07"
+    },
+    {
+     "station": 3740,
+     "arrival": "17:19",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 30052,
+   "number": "825",
+   "route": "Хмельницький – Львів-Головний",
+   "days": "крім вт., ср.",
+   "from": "2026-06-28",
+   "to": "2026-12-25",
+   "stops": [
+    {
+     "station": 3838,
+     "arrival": "17:06",
+     "departure": "17:08"
+    },
+    {
+     "station": 3740,
+     "arrival": "17:20",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 31302,
+   "number": "835/836",
+   "route": "Львів-Головний – Ужгород",
+   "days": "крім пн., вт.",
+   "from": "2026-12-26",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": null,
+     "departure": "17:25"
+    }
+   ]
+  },
+  {
+   "id": 29964,
+   "number": "835/836",
+   "route": "Львів-Головний – Ужгород",
+   "days": "крім пн., вт.",
+   "from": "2026-06-28",
+   "to": "2026-12-25",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": null,
+     "departure": "17:28"
+    }
+   ]
+  },
+  {
+   "id": 31126,
+   "number": "863/864",
+   "route": "Рава-Руська – Чернівці",
+   "days": "щоденно",
+   "from": "2026-11-10",
+   "to": "2026-12-25",
+   "stops": [
+    {
+     "station": 3400,
+     "arrival": "17:20",
+     "departure": "17:21"
+    },
+    {
+     "station": 3740,
+     "arrival": "17:40",
+     "departure": "17:53"
+    }
+   ]
+  },
+  {
+   "id": 31310,
+   "number": "863/864",
+   "route": "Рава-Руська – Чернівці",
+   "days": "щоденно",
+   "from": "2026-12-26",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3400,
+     "arrival": "17:20",
+     "departure": "17:21"
+    },
+    {
+     "station": 3740,
+     "arrival": "17:40",
+     "departure": "17:53"
+    }
+   ]
+  },
+  {
+   "id": 30737,
+   "number": "6096/6095",
+   "route": "Львів-Головний – Здолбунів-Пас.",
+   "days": "щоденно",
+   "from": "2026-10-01",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": null,
+     "departure": "17:54"
+    },
+    {
+     "station": 3838,
+     "arrival": "18:05",
+     "departure": "18:07"
+    }
+   ]
+  },
+  {
+   "id": 30651,
+   "number": "6045",
+   "route": "Тернопіль-Пас. – Львів-Головний",
+   "days": "щоденно",
+   "from": "2026-11-16",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3838,
+     "arrival": "19:06",
+     "departure": "19:07"
+    },
+    {
+     "station": 3740,
+     "arrival": "19:18",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 30994,
+   "number": "6005",
+   "route": "Рава-Руська – Львів-Головний",
+   "days": "крім чт., сб.",
+   "from": "2026-11-05",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3400,
+     "arrival": "19:13",
+     "departure": "19:14"
+    },
+    {
+     "station": 3986,
+     "arrival": "19:21",
+     "departure": "19:22"
+    },
+    {
+     "station": 3363,
+     "arrival": "19:25",
+     "departure": "19:26"
+    },
+    {
+     "station": 3678,
+     "arrival": "19:29",
+     "departure": "19:30"
+    },
+    {
+     "station": 3740,
+     "arrival": "19:35",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 31085,
+   "number": "6052",
+   "route": "Львів-Головний – Стоянів",
+   "days": "щоденно",
+   "from": "2026-11-11",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": null,
+     "departure": "19:47"
+    },
+    {
+     "station": 3838,
+     "arrival": "19:58",
+     "departure": "20:01"
+    }
+   ]
+  },
+  {
+   "id": 30440,
+   "number": "821",
+   "route": "Рівне – Львів-Головний",
+   "days": "щоденно",
+   "from": "2026-08-30",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3838,
+     "arrival": "19:57",
+     "departure": "19:58"
+    },
+    {
+     "station": 3740,
+     "arrival": "20:08",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 30544,
+   "number": "831/832",
+   "route": "Ужгород – Львів-Головний",
+   "days": "крім вт.",
+   "from": "2026-08-26",
+   "to": "2026-12-25",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": "20:12",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 31086,
+   "number": "6056",
+   "route": "Львів-Головний – Сокаль",
+   "days": "крім сб.",
+   "from": "2026-11-11",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": null,
+     "departure": "20:27"
+    },
+    {
+     "station": 3838,
+     "arrival": "20:37",
+     "departure": "20:38"
+    }
+   ]
+  },
+  {
+   "id": 31290,
+   "number": "831/832",
+   "route": "Ужгород – Львів-Головний",
+   "days": "крім вт.",
+   "from": "2026-12-26",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": "20:30",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 30650,
+   "number": "6034",
+   "route": "Львів-Головний – Злочів",
+   "days": "щоденно",
+   "from": "2026-11-16",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": null,
+     "departure": "20:37"
+    },
+    {
+     "station": 3838,
+     "arrival": "20:47",
+     "departure": "20:48"
+    }
+   ]
+  },
+  {
+   "id": 30484,
+   "number": "808/807",
+   "route": "Ворохта – Львів-Головний",
+   "days": "за вказівкою",
+   "from": "2026-08-13",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": "20:40",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 30069,
+   "number": "818/817",
+   "route": "Чернівці – Львів-Головний",
+   "days": "за вказівкою",
+   "from": "2026-06-28",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": "21:20",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 30598,
+   "number": "811/812",
+   "route": "Коломия – Львів-Головний",
+   "days": "за вказівкою",
+   "from": "2026-08-31",
+   "to": "2026-12-12",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": "21:20",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 31261,
+   "number": "820",
+   "route": "Львів-Головний – Коломия",
+   "days": "за вказівкою",
+   "from": "2026-12-02",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": null,
+     "departure": "21:21"
+    }
+   ]
+  },
+  {
+   "id": 31088,
+   "number": "843",
+   "route": "Ковель-Пас. – Львів-Головний",
+   "days": "за вказівкою",
+   "from": "2026-11-11",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3838,
+     "arrival": "21:21",
+     "departure": "21:28"
+    },
+    {
+     "station": 3740,
+     "arrival": "21:40",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 31089,
+   "number": "851",
+   "route": "Рокитне-Волинське – Львів-Головний",
+   "days": "за вказівкою",
+   "from": "2026-11-11",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3838,
+     "arrival": "21:21",
+     "departure": "21:28"
+    },
+    {
+     "station": 3740,
+     "arrival": "21:40",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 30067,
+   "number": "834",
+   "route": "Чоп-Пас. – Львів-Головний",
+   "days": "крім ср.",
+   "from": "2026-06-28",
+   "to": "2026-12-25",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": "21:50",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 31297,
+   "number": "834",
+   "route": "Чоп-Пас. – Львів-Головний",
+   "days": "крім ср.",
+   "from": "2026-12-26",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3740,
+     "arrival": "22:15",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 31023,
+   "number": "6102",
+   "route": "Мостиська-2 – Львів-Приміський",
+   "days": "крім нд.",
+   "from": "2026-11-06",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3983,
+     "arrival": "06:45",
+     "departure": "06:46"
+    },
+    {
+     "station": 3346,
+     "arrival": "06:50",
+     "departure": "06:53"
+    },
+    {
+     "station": 5001,
+     "arrival": "07:00",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 31056,
+   "number": "6028",
+   "route": "Сянки – Львів-Приміський",
+   "days": "щоденно",
+   "from": "2026-11-06",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 4004,
+     "arrival": "06:49",
+     "departure": "06:51"
+    },
+    {
+     "station": 5001,
+     "arrival": "07:00",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 31025,
+   "number": "6154",
+   "route": "Стрий – Львів-Приміський",
+   "days": "щоденно",
+   "from": "2026-11-06",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 4004,
+     "arrival": "07:08",
+     "departure": "07:10"
+    },
+    {
+     "station": 5001,
+     "arrival": "07:19",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 31027,
+   "number": "6126",
+   "route": "Шкло-Старжиська – Львів-Приміський",
+   "days": "крім нд.",
+   "from": "2026-11-06",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3983,
+     "arrival": "07:25",
+     "departure": "07:26"
+    },
+    {
+     "station": 3346,
+     "arrival": "07:32",
+     "departure": "07:37"
+    },
+    {
+     "station": 5001,
+     "arrival": "07:45",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 31040,
+   "number": "6063",
+   "route": "Ходорів – Львів-Приміський",
+   "days": "щоденно",
+   "from": "2026-11-06",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 4000,
+     "arrival": "07:10",
+     "departure": "07:12"
+    },
+    {
+     "station": 3560,
+     "arrival": "07:15",
+     "departure": "07:18"
+    },
+    {
+     "station": 3851,
+     "arrival": "07:23",
+     "departure": "07:25"
+    },
+    {
+     "station": 3691,
+     "arrival": "07:31",
+     "departure": "07:33"
+    },
+    {
+     "station": 3552,
+     "arrival": "07:36",
+     "departure": "07:38"
+    },
+    {
+     "station": 5001,
+     "arrival": "07:45",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 31060,
+   "number": "6156",
+   "route": "Лавочне – Львів-Приміський",
+   "days": "щоденно",
+   "from": "2026-11-06",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 4004,
+     "arrival": "07:38",
+     "departure": "07:40"
+    },
+    {
+     "station": 5001,
+     "arrival": "07:50",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 31029,
+   "number": "6106",
+   "route": "Мостиська-2 – Львів-Приміський",
+   "days": "щоденно",
+   "from": "2026-11-06",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3983,
+     "arrival": "07:44",
+     "departure": "07:45"
+    },
+    {
+     "station": 3346,
+     "arrival": "07:49",
+     "departure": "07:51"
+    },
+    {
+     "station": 5001,
+     "arrival": "07:58",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 31033,
+   "number": "6008",
+   "route": "Трускавець – Львів-Приміський",
+   "days": "щоденно",
+   "from": "2026-11-06",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 4004,
+     "arrival": "08:36",
+     "departure": "08:37"
+    },
+    {
+     "station": 5001,
+     "arrival": "08:45",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 31129,
+   "number": "6062",
+   "route": "Львів-Приміський – Ходорів",
+   "days": "крім ср., сб.",
+   "from": "2026-11-10",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 5001,
+     "arrival": null,
+     "departure": "08:48"
+    },
+    {
+     "station": 3552,
+     "arrival": "08:54",
+     "departure": "08:56"
+    },
+    {
+     "station": 3691,
+     "arrival": "09:00",
+     "departure": "09:02"
+    },
+    {
+     "station": 3851,
+     "arrival": "09:09",
+     "departure": "09:13"
+    },
+    {
+     "station": 3560,
+     "arrival": "09:17",
+     "departure": "09:20"
+    },
+    {
+     "station": 4000,
+     "arrival": "09:25",
+     "departure": "09:29"
+    }
+   ]
+  },
+  {
+   "id": 31031,
+   "number": "6187",
+   "route": "Львів-Приміський – Мукачево",
+   "days": "щоденно",
+   "from": "2026-11-06",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 5001,
+     "arrival": null,
+     "departure": "09:05"
+    },
+    {
+     "station": 4004,
+     "arrival": "09:14",
+     "departure": "09:16"
+    }
+   ]
+  },
+  {
+   "id": 31036,
+   "number": "6109",
+   "route": "Львів-Приміський – Мостиська-2",
+   "days": "щоденно",
+   "from": "2026-11-06",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 5001,
+     "arrival": null,
+     "departure": "09:27"
+    },
+    {
+     "station": 3346,
+     "arrival": "09:34",
+     "departure": "09:35"
+    },
+    {
+     "station": 3983,
+     "arrival": "09:39",
+     "departure": "09:40"
+    }
+   ]
+  },
+  {
+   "id": 31038,
+   "number": "6021",
+   "route": "Львів-Приміський – Сянки",
+   "days": "щоденно",
+   "from": "2026-11-06",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 5001,
+     "arrival": null,
+     "departure": "09:32"
+    },
+    {
+     "station": 4004,
+     "arrival": "09:41",
+     "departure": "09:42"
+    }
+   ]
+  },
+  {
+   "id": 30910,
+   "number": "6018",
+   "route": "Сянки – Львів-Приміський",
+   "days": "крім нд.",
+   "from": "2026-11-06",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 4004,
+     "arrival": "09:58",
+     "departure": "10:00"
+    },
+    {
+     "station": 5001,
+     "arrival": "10:10",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 30908,
+   "number": "6011",
+   "route": "Львів-Приміський – Трускавець",
+   "days": "щоденно",
+   "from": "2026-11-06",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 5001,
+     "arrival": null,
+     "departure": "13:05"
+    }
+   ]
+  },
+  {
+   "id": 31096,
+   "number": "6189/6507",
+   "route": "Львів-Приміський – Чоп-Пас.",
+   "days": "щоденно",
+   "from": "2026-11-10",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 5001,
+     "arrival": null,
+     "departure": "13:30"
+    },
+    {
+     "station": 4004,
+     "arrival": "13:39",
+     "departure": "13:40"
+    }
+   ]
+  },
+  {
+   "id": 30912,
+   "number": "6502/6166",
+   "route": "Чоп-Пас. – Львів-Приміський",
+   "days": "щоденно",
+   "from": "2026-11-06",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 4004,
+     "arrival": "14:04",
+     "departure": "14:06"
+    },
+    {
+     "station": 5001,
+     "arrival": "14:15",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 31044,
+   "number": "6067",
+   "route": "Ходорів – Львів-Приміський",
+   "days": "крім ср., сб.",
+   "from": "2026-11-06",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 4000,
+     "arrival": "16:27",
+     "departure": "16:28"
+    },
+    {
+     "station": 3560,
+     "arrival": "16:31",
+     "departure": "16:35"
+    },
+    {
+     "station": 3851,
+     "arrival": "16:40",
+     "departure": "16:41"
+    },
+    {
+     "station": 3691,
+     "arrival": "16:46",
+     "departure": "16:48"
+    },
+    {
+     "station": 3552,
+     "arrival": "16:51",
+     "departure": "16:53"
+    },
+    {
+     "station": 5001,
+     "arrival": "17:01",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 31046,
+   "number": "6066",
+   "route": "Львів-Приміський – Ходорів",
+   "days": "щоденно",
+   "from": "2026-11-06",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 5001,
+     "arrival": null,
+     "departure": "17:17"
+    },
+    {
+     "station": 3552,
+     "arrival": "17:22",
+     "departure": "17:25"
+    },
+    {
+     "station": 3691,
+     "arrival": "17:29",
+     "departure": "17:31"
+    },
+    {
+     "station": 3851,
+     "arrival": "17:37",
+     "departure": "17:42"
+    },
+    {
+     "station": 3560,
+     "arrival": "17:48",
+     "departure": "17:52"
+    },
+    {
+     "station": 4000,
+     "arrival": "17:58",
+     "departure": "18:01"
+    }
+   ]
+  },
+  {
+   "id": 31050,
+   "number": "6025",
+   "route": "Львів-Приміський – Сянки",
+   "days": "крім сб.",
+   "from": "2026-11-06",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 5001,
+     "arrival": null,
+     "departure": "17:35"
+    },
+    {
+     "station": 4004,
+     "arrival": "17:44",
+     "departure": "17:45"
+    }
+   ]
+  },
+  {
+   "id": 31048,
+   "number": "6113",
+   "route": "Львів-Приміський – Мостиська-2",
+   "days": "крім сб.",
+   "from": "2026-11-06",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 5001,
+     "arrival": null,
+     "departure": "17:40"
+    },
+    {
+     "station": 3346,
+     "arrival": "17:47",
+     "departure": "17:48"
+    },
+    {
+     "station": 3983,
+     "arrival": "17:52",
+     "departure": "17:53"
+    }
+   ]
+  },
+  {
+   "id": 31052,
+   "number": "6155",
+   "route": "Львів-Приміський – Лавочне",
+   "days": "щоденно",
+   "from": "2026-11-06",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 5001,
+     "arrival": null,
+     "departure": "18:03"
+    },
+    {
+     "station": 4004,
+     "arrival": "18:12",
+     "departure": "18:13"
+    }
+   ]
+  },
+  {
+   "id": 31075,
+   "number": "6022",
+   "route": "Сянки – Львів-Приміський",
+   "days": "щоденно",
+   "from": "2026-11-06",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 4004,
+     "arrival": "18:56",
+     "departure": "18:58"
+    },
+    {
+     "station": 5001,
+     "arrival": "19:08",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 31054,
+   "number": "6112",
+   "route": "Мостиська-2 – Львів-Приміський",
+   "days": "щоденно",
+   "from": "2026-11-06",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 3983,
+     "arrival": "18:58",
+     "departure": "18:59"
+    },
+    {
+     "station": 3346,
+     "arrival": "19:03",
+     "departure": "19:05"
+    },
+    {
+     "station": 5001,
+     "arrival": "19:12",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 31059,
+   "number": "6012",
+   "route": "Трускавець – Львів-Приміський",
+   "days": "щоденно",
+   "from": "2026-11-06",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 4004,
+     "arrival": "19:20",
+     "departure": "19:21"
+    },
+    {
+     "station": 5001,
+     "arrival": "19:30",
+     "departure": null
+    }
+   ]
+  },
+  {
+   "id": 31061,
+   "number": "6015",
+   "route": "Львів-Приміський – Трускавець",
+   "days": "щоденно",
+   "from": "2026-11-06",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 5001,
+     "arrival": null,
+     "departure": "20:22"
+    },
+    {
+     "station": 4004,
+     "arrival": "20:31",
+     "departure": "20:32"
+    }
+   ]
+  },
+  {
+   "id": 31164,
+   "number": "6119",
+   "route": "Львів-Приміський – Мостиська-2",
+   "days": "щоденно",
+   "from": "2026-12-01",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 5001,
+     "arrival": null,
+     "departure": "20:22"
+    },
+    {
+     "station": 3346,
+     "arrival": "20:29",
+     "departure": "20:30"
+    },
+    {
+     "station": 3983,
+     "arrival": "20:34",
+     "departure": "20:35"
+    }
+   ]
+  },
+  {
+   "id": 31165,
+   "number": "6125",
+   "route": "Львів-Приміський – Шкло-Старжиська",
+   "days": "крім сб.",
+   "from": "2026-12-01",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 5001,
+     "arrival": null,
+     "departure": "20:42"
+    },
+    {
+     "station": 3346,
+     "arrival": "20:49",
+     "departure": "20:50"
+    },
+    {
+     "station": 3983,
+     "arrival": "20:54",
+     "departure": "20:55"
+    }
+   ]
+  },
+  {
+   "id": 31071,
+   "number": "6027",
+   "route": "Львів-Приміський – Сянки",
+   "days": "щоденно",
+   "from": "2026-11-06",
+   "to": "2027-12-12",
+   "stops": [
+    {
+     "station": 5001,
+     "arrival": null,
+     "departure": "21:10"
+    },
+    {
+     "station": 4004,
+     "arrival": "21:19",
+     "departure": "21:21"
+    }
+   ]
+  }
+ ]
+}

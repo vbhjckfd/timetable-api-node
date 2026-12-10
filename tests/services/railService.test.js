@@ -1,0 +1,130 @@
+import { describe, expect, it } from "vitest";
+import { parseRailOverrides, railChanges, runsOn, stationTimetable } from "../../services/railService.js";
+
+// 2026-12-11 is a Friday, 2026-12-13 a Sunday.
+describe("runsOn", () => {
+  it("runs every day on «щоденно»", () => {
+    expect(runsOn("щоденно", "2026-12-13")).toBe(true);
+  });
+
+  it("skips the days listed after «крім»", () => {
+    expect(runsOn("крім нд.", "2026-12-13")).toBe(false);
+    expect(runsOn("крім нд.", "2026-12-11")).toBe(true);
+    expect(runsOn("крім чт., сб.", "2026-12-12")).toBe(false);
+    expect(runsOn("крім чт., сб.", "2026-12-11")).toBe(true);
+  });
+
+  it("runs only on the days listed after «по»", () => {
+    expect(runsOn("по пт., сб., нд.", "2026-12-11")).toBe(true);
+    expect(runsOn("по пт., сб., нд.", "2026-12-14")).toBe(false);
+  });
+
+  it("never counts a train run «за вказівкою» (on order) as a regular one", () => {
+    expect(runsOn("за вказівкою", "2026-12-11")).toBe(false);
+  });
+
+  it("throws on wording it cannot read, so the import fails rather than guessing", () => {
+    expect(() => runsOn("по парних", "2026-12-11")).toThrow(/по парних/);
+  });
+});
+
+const data = {
+  generated_at: "2026-12-10T00:00:00Z",
+  stations: [
+    { id: 5001, name: "Львів-Приміський", halt: false, lat: 49.836, lng: 23.995 },
+    { id: 3851, name: "Персенківка", halt: false, lat: 49.81, lng: 24.03 },
+    { id: 4000, name: "Сихів", halt: false, lat: 49.787, lng: 24.074 },
+  ],
+  trains: [
+    {
+      id: 1, number: "6063", route: "Ходорів – Львів-Приміський", days: "щоденно", from: "2026-11-06", to: "2027-12-12",
+      stops: [
+        { station: 3851, arrival: "07:23", departure: "07:25" },
+        { station: 5001, arrival: "07:45", departure: null },
+      ],
+    },
+    {
+      id: 2, number: "6062", route: "Львів-Приміський – Ходорів", days: "крім сб.", from: "2026-11-06", to: "2027-12-12",
+      stops: [
+        { station: 5001, arrival: null, departure: "06:50" },
+        { station: 3851, arrival: "07:02", departure: "07:04" },
+      ],
+    },
+    // Valid from next year only.
+    { id: 3, number: "6099", route: "Сихів – Ходорів", days: "щоденно", from: "2027-01-01", to: "2027-12-12",
+      stops: [{ station: 3851, arrival: "08:00", departure: "08:01" }] },
+  ],
+};
+
+describe("stationTimetable", () => {
+  it("lists the trains calling on a date in time order, each with its calls in the city", () => {
+    const t = stationTimetable(3851, "2026-12-11", data, []);
+    expect(t.station).toMatchObject({ id: 3851, name: "Персенківка" });
+    expect(t.calls.map((c) => c.number)).toEqual(["6062", "6063"]);
+    expect(t.calls[1]).toEqual({
+      number: "6063",
+      route: "Ходорів – Львів-Приміський",
+      days: "щоденно",
+      arrival: "07:23",
+      departure: "07:25",
+      stops: [
+        { id: 3851, name: "Персенківка", arrival: "07:23", departure: "07:25" },
+        { id: 5001, name: "Львів-Приміський", arrival: "07:45", departure: null },
+      ],
+      change: null,
+    });
+  });
+
+  it("leaves out a train on its days off and outside its dates", () => {
+    // 2026-12-12 is a Saturday: 6062 runs «крім сб.».
+    expect(stationTimetable(3851, "2026-12-12", data, []).calls.map((c) => c.number)).toEqual(["6063"]);
+    expect(stationTimetable(3851, "2027-01-04", data, []).calls.map((c) => c.number)).toEqual(["6062", "6063", "6099"]);
+  });
+
+  it("drops a train an announced cancellation covers, only on its dates", () => {
+    const overrides = parseRailOverrides([
+      { id: "6063-off", kind: "cancelled", reason: "Ремонт колії", since: "2026-12-11", until: "2026-12-11", trains: ["6063"] },
+    ]);
+    expect(stationTimetable(3851, "2026-12-11", data, overrides).calls.map((c) => c.number)).toEqual(["6062"]);
+    expect(stationTimetable(3851, "2026-12-13", data, overrides).calls.map((c) => c.number)).toEqual(["6062", "6063"]);
+  });
+
+  it("adds an announced extra train, marked with its change", () => {
+    const overrides = parseRailOverrides([
+      {
+        id: "brukhovychi-extra", kind: "added", reason: "Додатковий поїзд", since: "2026-12-01", until: null,
+        train: { number: "6031", route: "Сихів – Персенківка", days: "щоденно",
+          stops: [{ station: 4000, arrival: null, departure: "06:00" }, { station: 3851, arrival: "06:10", departure: null }] },
+      },
+    ]);
+    const [extra] = stationTimetable(3851, "2026-12-11", data, overrides).calls;
+    expect(extra).toMatchObject({ number: "6031", arrival: "06:10", departure: null, change: "brukhovychi-extra" });
+    expect(extra.stops[0]).toEqual({ id: 4000, name: "Сихів", arrival: null, departure: "06:00" });
+  });
+
+  it("returns null for a station it does not know", () => {
+    expect(stationTimetable(9999, "2026-12-11", data, [])).toBeNull();
+  });
+});
+
+describe("parseRailOverrides", () => {
+  it("throws on a cancellation that names no train, or an entry that ends before it starts", () => {
+    expect(() => parseRailOverrides([{ id: "x", kind: "cancelled", reason: "r", since: "2026-12-11", trains: [] }])).toThrow(/x/);
+    expect(() =>
+      parseRailOverrides([{ id: "y", kind: "cancelled", reason: "r", since: "2026-12-11", until: "2026-12-10", trains: ["6063"] }]),
+    ).toThrow(/y/);
+  });
+});
+
+describe("railChanges", () => {
+  const overrides = parseRailOverrides([
+    { id: "now", kind: "cancelled", reason: "r", since: "2026-12-01", until: "2026-12-20", trains: ["6063"] },
+    { id: "later", kind: "cancelled", reason: "r", since: "2027-01-05", until: null, trains: ["6062"] },
+    { id: "past", kind: "cancelled", reason: "r", since: "2026-11-01", until: "2026-11-30", trains: ["6062"] },
+  ]);
+
+  it("lists the changes in force on a date, and with upcoming those announced for later", () => {
+    expect(railChanges("2026-12-11", { upcoming: false }, overrides).map((o) => o.id)).toEqual(["now"]);
+    expect(railChanges("2026-12-11", { upcoming: true }, overrides).map((o) => o.id)).toEqual(["now", "later"]);
+  });
+});

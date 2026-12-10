@@ -47,7 +47,8 @@ import {
 } from "../services/transitLookupService.ts";
 import type { RoutesBetween, StopEta, StopSummary, TransferOption, TripEnd, TripLeg } from "../services/transitLookupService.ts";
 import { parseTripTime, scheduledHeadway, scheduleTrip } from "../services/tripScheduleService.ts";
-import { activeDisruptions, servedFilter, tripDisruptions } from "../services/disruptionService.ts";
+import { activeDisruptions, kyivDate, servedFilter, tripDisruptions } from "../services/disruptionService.ts";
+import { railChanges, railData, stationTimetable } from "../services/railService.ts";
 import type { DisruptionFilter } from "../services/disruptionService.ts";
 import { distanceMeters, formatRouteName } from "../utils/appHelpers.ts";
 import type { ScheduleByDayType } from "../utils/stopScheduleByDayType.ts";
@@ -127,6 +128,7 @@ const TRANSIT_ASSISTANT_GUIDANCE = `\
 - User needs step-free access (wheelchair, pram) → pass \`lowfloor_only: true\` to \`get_stop_realtime\` or \`get_nearby_vehicles\`
 - User wants to follow one vehicle by ID → \`get_vehicle_info\`
 - User asks about closures, road works, detours or why a route is not running → \`get_disruptions\` (optionally filtered by \`route\` or \`stop_id\`)
+- User asks about the suburban train (електричка) inside the city: Сихів, Підзамче, Рясне, Брюховичі, Персенківка, the railway station → \`get_city_trains\` (omit \`station\` to list the stations)
 
 ## Input conventions
 
@@ -154,6 +156,7 @@ Block types:
 - \`get_route_static\` departure times (\`departures\` and \`schedule.workday\`/\`saturday\`/\`sunday\`) are only populated for the first stop of each direction. Saturday and Sunday timetables can differ; \`schedule.weekend\` merges both days and is kept only for backward compatibility.
 - \`direction\` is the index into \`get_route_static\`'s \`stops\` array (0 = outbound, 1 = return); \`destination\` is the name of that direction's last stop.
 - Detours, suspended routes and moved stops are not in the GTFS feed. \`get_stop_realtime\`, \`get_route_static\`, \`get_route_realtime\` and \`find_routes_between\` add a \`disruptions\` array when an announced one touches their routes or stops; always tell the user about it, since stop lists and timetables do not reflect it.
+- \`get_city_trains\` is the railway's timetable, not city transport: no live positions, the city's tickets (Леокарта) are not valid, and \`find_routes_between\` does not plan train legs.
 - \`find_routes_between\` allows at most one interchange, made within a walkable stop cluster (≤ 300 m). Suspended routes and stops a detour skips are left out. \`walk_meters\` means the two stops are a short walk apart and no ride is needed; otherwise empty \`options\` and \`transfer_options\` mean the trip needs two or more transfers.
 `;
 
@@ -223,6 +226,7 @@ const zDisruption = z.object({
 });
 /** Only present when an announced disruption touches the result, so most answers stay as they were. */
 const zDisruptions = z.array(zDisruption).optional();
+const zRailStation = z.object({ id: z.number(), name: z.string(), halt: z.boolean(), lat: z.number(), lng: z.number() });
 const zNextDeparture = z.object({
   arrival_minutes: z.number().int().nullable(),
   scheduled: z.boolean(),
@@ -417,6 +421,23 @@ const OUTPUT_SCHEMAS = {
     })),
     updated_at: z.string(),
   })),
+  get_city_trains: transitResult(z.object({
+    station: zRailStation.nullable(),
+    stations: z.array(zRailStation).optional(),
+    date: z.string(),
+    after: z.string().nullable(),
+    calls: z.array(z.object({
+      number: z.string(),
+      route: z.string(),
+      days: z.string(),
+      arrival: z.string().nullable(),
+      departure: z.string().nullable(),
+      stops: z.array(z.object({ id: z.number(), name: z.string(), arrival: z.string().nullable(), departure: z.string().nullable() })),
+      change: z.string().nullable(),
+    })),
+    changes: z.array(z.object({ id: z.string(), kind: z.string(), reason: z.string(), since: z.string(), until: z.string().nullable() }).loose()),
+    timetable_scraped_at: z.string(),
+  })),
   get_disruptions: transitResult(z.object({
     route: z.string().nullable(),
     stop_id: z.string().nullable(),
@@ -443,6 +464,7 @@ const CACHE_TTL_MS: Record<ToolName, number> = {
   // Live departures ride along now; the route search itself is memoised longer.
   find_routes_between: 10_000,
   get_disruptions: 5 * 60_000,
+  get_city_trains: 60_000,
 };
 
 function getCached(toolName: ToolName, args: unknown): CallToolResult | null {
@@ -738,6 +760,28 @@ function buildToolSummary(toolName: ToolName, structured: { data: unknown }): st
       }).join(", ");
       return `Vehicle ${data.vehicle_id} on route ${data.route ?? "?"}${towards} (plate: ${data.license_plate ?? "unknown"}). ${plural(upcoming.length, "upcoming stop")}${list ? `: ${list}` : ""}.`;
     }
+    case "get_city_trains": {
+      const data = structured.data as ToolData<"get_city_trains">;
+      const changes = data.changes.length
+        ? ` Announced changes: ${data.changes.map((c) => `${c.reason} (${c.since}${c.until ? `–${c.until}` : ""})`).join("; ")}.`
+        : "";
+      if (!data.station) {
+        const list = (data.stations ?? []).map((s) => `«${s.name}» (${s.id})`).join(", ");
+        return `Railway stations inside Lviv: ${list}. Timetable only; city tickets are not valid on these trains.${changes}`;
+      }
+      const station = data.station;
+      const when = `on ${data.date}${data.after ? ` from ${data.after}` : ""}`;
+      if (!data.calls.length) return `No trains at «${station.name}» ${when}.${changes}`;
+      const list = data.calls.map((c) => {
+        const time = c.departure ? `departs ${c.departure}` : `arrives ${c.arrival}, terminates`;
+        const onward = c.stops
+          .slice(c.stops.findIndex((s) => s.id === station.id) + 1)
+          .map((s) => `${s.name} ${s.arrival ?? s.departure}`)
+          .join(", ");
+        return `${c.number} ${c.route} ${time}${onward ? `, then ${onward}` : ""}`;
+      }).join("; ");
+      return `Trains at «${station.name}» ${when} (timetable, no live tracking): ${list}.${changes}`;
+    }
     default:
       return `${toolName as string}: data retrieved.`;
   }
@@ -830,6 +874,10 @@ function buildUiBlocks(toolName: ToolName, rawData: unknown): UiBlock[] {
       const span = distanceMeters(south, west, north, east);
       const zoom = span < 2000 ? 14 : span < 5000 ? 13 : span < 12000 ? 12 : 11;
       return [mapBlock([(south + north) / 2, (west + east) / 2], zoom, { stops: "data.map_stops" })];
+    }
+    case "get_city_trains": {
+      const data = rawData as ToolData<"get_city_trains">;
+      return data.station ? [mapBlock([data.station.lat, data.station.lng], 15, { stops: "data.station" })] : [];
     }
     case "get_nearby_vehicles": {
       const data = rawData as ToolData<"get_nearby_vehicles">;
@@ -1015,6 +1063,7 @@ ${TRANSIT_ASSISTANT_GUIDANCE}
 | \`get_nearby_vehicles\` | Live vehicles near a point, nearest first, optionally filtered by route or to low-floor ones. |
 | \`get_vehicle_info\` | One vehicle by ID: position, route, destination, plate, upcoming stops with names. |
 | \`get_disruptions\` | Announced closures, detours and moved stops in force today, optionally for one route or stop. |
+| \`get_city_trains\` | Suburban trains at railway stations inside Lviv: timetable from a time, each train's calls in the city, announced changes. |
 
 All tools are **read-only** and safe to retry.
 `,
@@ -1292,6 +1341,10 @@ async function cachedTool(
   if (!result.isError) setCached(toolName, cacheArgs, result);
   return result;
 }
+
+/** Lviv wall-clock time now, "HH:MM". */
+const lvivClock = (): string =>
+  new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Kyiv", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
 
 const ok = <N extends ToolName>(toolName: N, body: ToolData<N>): CallToolResult => formatToolResult(toolName, { statusCode: 200, body });
 
@@ -1855,6 +1908,53 @@ function registerTools(server: McpServer): void {
           ),
           updated_at: new Date().toISOString(),
         });
+      });
+    },
+  );
+
+  server.registerTool(
+    "get_city_trains",
+    {
+      title: "Get City Trains",
+      description:
+        "Suburban trains (електрички) calling at the railway stations inside Lviv (Львів-Головний, Приміський, Підзамче, Сихів, Персенківка, Рясне, Брюховичі and others), from the railway's timetable: number, route, time at the station, the train's other calls in the city, and announced cancellations or extra trains. " +
+        "Not city transport: no live positions, and Леокарта and city tickets are not valid. " +
+        "Omit `station` to list the stations. Times start from now for today unless `after` is given.",
+      annotations: { ...TOOL_ANNOTATIONS, title: "Get City Trains" },
+      inputSchema: z.object({
+        station: z
+          .string()
+          .min(1)
+          .optional()
+          .describe("Station name (\"Сихів\", \"Підзамче\") or its numeric id from the station list. Omit to list the stations."),
+        date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe("Lviv calendar date, YYYY-MM-DD. Default today."),
+        after: z
+          .string()
+          .regex(/^\d{2}:\d{2}$/)
+          .optional()
+          .describe("Only trains from this Lviv time, HH:MM. Default now for today, the whole day for another date."),
+      }),
+      outputSchema: OUTPUT_SCHEMAS.get_city_trains,
+    },
+    async ({ station, date, after }) => {
+      countToolCall("get_city_trains");
+      const today = kyivDate();
+      const day = date ?? today;
+      const from = after ?? (day === today ? lvivClock() : null);
+      return cachedTool("get_city_trains", { station: station ?? null, day, from }, async () => {
+        const { stations, generated_at } = railData();
+        const base = { date: day, after: from, changes: railChanges(day), timetable_scraped_at: generated_at };
+        if (!station) return ok("get_city_trains", { ...base, station: null, stations, calls: [] });
+        const wanted = station.trim().toLowerCase();
+        const match =
+          stations.find((s) => String(s.id) === wanted || s.name.toLowerCase() === wanted) ??
+          stations.find((s) => s.name.toLowerCase().includes(wanted));
+        if (!match) {
+          return toolError(`No railway station «${station}» inside Lviv. Stations: ${stations.map((s) => s.name).join(", ")}.`);
+        }
+        const timetable = stationTimetable(match.id, day)!;
+        const calls = from ? timetable.calls.filter((c) => (c.departure ?? c.arrival)! >= from) : timetable.calls;
+        return ok("get_city_trains", { ...base, station: timetable.station, calls });
       });
     },
   );

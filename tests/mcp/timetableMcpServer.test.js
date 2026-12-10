@@ -298,6 +298,7 @@ vi.mock("../../services/disruptionService.js", () => ({
     legs.some((l) => String(l.route).replace("Т", "T") === "T30") || [...stops].includes(1234) ? [MOCK_DISRUPTION] : [],
   ),
   servedFilter: vi.fn(() => () => true),
+  kyivDate: vi.fn(() => "2026-12-11"),
 }));
 
 import pkg from "../../package.json" with { type: "json" };
@@ -360,6 +361,7 @@ const TOOL_NAMES = [
   "get_nearby_vehicles",
   "get_vehicle_info",
   "get_disruptions",
+  "get_city_trains",
 ];
 
 async function connectClient(options = {}) {
@@ -1165,6 +1167,43 @@ describe("MCP additions", () => {
       argument: { name: "route_name", value: "н" },
     });
     expect(completion.completion.values).toEqual(["Н2"]);
+    await client.close();
+  });
+});
+
+describe("get_city_trains", () => {
+  it("lists the city's stations without a station", async () => {
+    const client = await connectClient();
+    const res = await client.callTool({ name: "get_city_trains", arguments: {} });
+    const names = res.structuredContent.data.stations.map((s) => s.name);
+    expect(names).toEqual(expect.arrayContaining(["Львів-Головний", "Персенківка", "Брюховичі"]));
+    expect(res.content[0].text).toContain("Персенківка");
+    await client.close();
+  });
+
+  it("answers a station by name with its trains from a time, each with its calls in the city", async () => {
+    const client = await connectClient();
+    // A Monday in the timetable's validity; 6063 Ходорів – Львів-Приміський runs daily.
+    const res = await client.callTool({
+      name: "get_city_trains",
+      arguments: { station: "персенківка", date: "2027-01-04", after: "07:00" },
+    });
+    const { data } = res.structuredContent;
+    expect(data.station.name).toBe("Персенківка");
+    expect(data.after).toBe("07:00");
+    const train = data.calls.find((c) => c.number === "6063");
+    expect(train).toMatchObject({ arrival: "07:23", departure: "07:25" });
+    expect(train.stops.at(-1).name).toBe("Львів-Приміський");
+    expect(data.calls.every((c) => (c.departure ?? c.arrival) >= "07:00")).toBe(true);
+    expect(res.content[0].text).toContain("6063");
+    await client.close();
+  });
+
+  it("says which stations exist when the name matches none", async () => {
+    const client = await connectClient();
+    const res = await client.callTool({ name: "get_city_trains", arguments: { station: "Опера" } });
+    expect(res.isError).toBe(true);
+    expect(res.content[0].text).toContain("Підзамче");
     await client.close();
   });
 });

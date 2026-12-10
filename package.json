@@ -52,6 +52,7 @@
   },
   "scripts": {
     "import": "node gtfs-import.ts",
+    "rail:import": "node scripts/railImport.ts",
     "import-slim": "node gtfs-import-slim.ts",
     "start": "node -r dotenv/config -r newrelic --import newrelic/esm-loader.mjs index.ts",
     "build": "tsc -p tsconfig.build.json",

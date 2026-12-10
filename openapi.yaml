@@ -323,6 +323,127 @@ paths:
         '400':
           description: "`stop` is not a numeric code."
 
+  /rail:
+    get:
+      operationId: getRail
+      summary: Railway stations inside Lviv and announced suburban-train changes
+      description: >
+        Suburban trains are not city transport (no live positions, city
+        tickets not valid), but they call at stations inside the city. Lists
+        those stations and the cancellations or extra trains announced for
+        today. Timetable scraped from the railway's ElTrain site.
+      parameters:
+        - name: upcoming
+          in: query
+          required: false
+          description: "`1` also lists changes announced for a later day."
+          schema:
+            type: string
+            enum: ['1']
+      responses:
+        '200':
+          description: Stations and changes.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  stations:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/RailStation'
+                  changes:
+                    type: array
+                    items:
+                      type: object
+                  timetable_scraped_at:
+                    type: string
+                    format: date-time
+                required: [stations, changes, timetable_scraped_at]
+
+  /rail/gtfs.zip:
+    get:
+      operationId: getRailGtfs
+      summary: Suburban trains inside Lviv as a GTFS static feed
+      description: >-
+        The /rail timetable as GTFS static (route_type 2), each train's part
+        inside the city only, with announced cancellations as calendar_dates
+        removals. Timetable only; there is no GTFS-RT for these trains.
+      responses:
+        '200':
+          description: GTFS static zip.
+          content:
+            application/zip:
+              schema:
+                type: string
+                format: binary
+
+  /rail/stations/{id}:
+    get:
+      operationId: getRailStation
+      summary: Suburban trains calling at one station inside Lviv on a day
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ElTrain station id from `GET /rail`.
+          schema:
+            type: string
+            pattern: '^\d+$'
+        - name: date
+          in: query
+          required: false
+          description: Lviv calendar date, YYYY-MM-DD. Default today.
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: The day's trains at the station, in time order.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  date:
+                    type: string
+                    format: date
+                  station:
+                    $ref: '#/components/schemas/RailStation'
+                  calls:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        number: { type: string }
+                        route: { type: string }
+                        days: { type: string, description: "Running days as the railway prints them (`щоденно`, `крім сб.`)." }
+                        arrival: { type: string, nullable: true }
+                        departure: { type: string, nullable: true }
+                        stops:
+                          type: array
+                          description: The train's calls at stations inside Lviv.
+                          items:
+                            type: object
+                            properties:
+                              id: { type: integer }
+                              name: { type: string }
+                              arrival: { type: string, nullable: true }
+                              departure: { type: string, nullable: true }
+                        change:
+                          type: string
+                          nullable: true
+                          description: Id of the announced change that added this train.
+                  changes:
+                    type: array
+                    items:
+                      type: object
+                required: [date, station, calls, changes]
+        '400':
+          description: Non-numeric id or malformed date.
+        '404':
+          description: No such station inside Lviv.
+
   /trip:
     get:
       operationId: findRoutesBetween
@@ -887,6 +1008,15 @@ components:
           description: Vehicle speed in m/s as reported by the GPS unit. Null when not provided by the feed.
         lowfloor:
           type: boolean
+    RailStation:
+      type: object
+      properties:
+        id: { type: integer, description: ElTrain station id. }
+        name: { type: string }
+        halt: { type: boolean, description: "A halt (з.п.) rather than a station." }
+        lat: { type: number }
+        lng: { type: number }
+      required: [id, name, halt, lat, lng]
     Disruption:
       type: object
       properties:
