@@ -7,6 +7,7 @@ vi.mock("../../services/railService.js", () => ({
   railOverrides: vi.fn(() => []),
   stationChanges: vi.fn(() => [{ id: "here" }]),
   stationTimetable: vi.fn((id) => (id === 3851 ? { station: { id: 3851 }, calls: [{ number: "6063" }] } : null)),
+  trainTimetable: vi.fn((n) => (n === "804/803" ? { number: n, runs: [{ route: "Рівне – Львів-Головний" }], changes: [] } : null)),
 }));
 vi.mock("../../services/railGtfs.js", () => ({
   buildRailGtfs: vi.fn(() => ({ "agency.txt": "a\n" })),
@@ -17,7 +18,8 @@ vi.mock("../../services/disruptionService.js", () => ({ kyivDate: vi.fn(() => "2
 import getRailAction from "../../actions/getRailAction.js";
 import getRailStationAction from "../../actions/getRailStationAction.js";
 import getRailGtfsAction from "../../actions/getRailGtfsAction.js";
-import { railChanges, stationTimetable } from "../../services/railService.js";
+import getRailTrainAction from "../../actions/getRailTrainAction.js";
+import { railChanges, stationTimetable, trainTimetable } from "../../services/railService.js";
 import { buildRailGtfs } from "../../services/railGtfs.js";
 
 beforeEach(() => vi.clearAllMocks());
@@ -79,5 +81,29 @@ describe("getRailGtfsAction", () => {
     expect(first.res.set).toHaveBeenCalledWith("Content-Disposition", 'attachment; filename="lviv-rail-gtfs.zip"');
     expect(first.res.send).toHaveBeenCalledWith(Buffer.from("zip"));
     expect(buildRailGtfs).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("getRailTrainAction", () => {
+  it("answers a train number's runs for today, a slash in the number allowed", () => {
+    const { req, res } = makeReqRes({ params: { number: "804/803" } });
+    getRailTrainAction(req, res);
+    expect(trainTimetable).toHaveBeenCalledWith("804/803", "2026-12-11");
+    expect(res.set).toHaveBeenCalledWith("Cache-Tag", "long");
+    expect(res.json).toHaveBeenCalledWith({ date: "2026-12-11", number: "804/803", runs: [{ route: "Рівне – Львів-Головний" }], changes: [] });
+  });
+
+  it("rejects a malformed number or date and 404s an unknown train", () => {
+    const bad = makeReqRes({ params: { number: "<x>" } });
+    getRailTrainAction(bad.req, bad.res);
+    expect(bad.res.status).toHaveBeenCalledWith(400);
+
+    const badDate = makeReqRes({ params: { number: "6062" }, query: { date: "25.12" } });
+    getRailTrainAction(badDate.req, badDate.res);
+    expect(badDate.res.status).toHaveBeenCalledWith(400);
+
+    const unknown = makeReqRes({ params: { number: "1" } });
+    getRailTrainAction(unknown.req, unknown.res);
+    expect(unknown.res.status).toHaveBeenCalledWith(404);
   });
 });

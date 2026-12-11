@@ -215,3 +215,51 @@ export function stationTimetable(
   calls.sort((a, b) => at(a).localeCompare(at(b)));
   return { station, calls };
 }
+
+export interface RailRun {
+  route: string;
+  days: string;
+  /** The dates, inclusive, this run's timetable is valid; to is null for an open-ended extra train. */
+  from: string;
+  to: string | null;
+  /** Whether it runs on the asked date: its days take it in and no announced cancellation covers it. */
+  today: boolean;
+  stops: RailCall["stops"];
+  /** The id of the announced change that added it, if one did. */
+  change: string | null;
+}
+
+/**
+ * One train number's runs whose timetable is valid on a date (a number can
+ * cover both directions or several timetables), in time order, and the changes
+ * to it in force that day. null for a number neither the timetable nor a change knows.
+ */
+export function trainTimetable(
+  number: string,
+  date: string,
+  data: RailData = RAIL,
+  overrides: RailOverride[] = OVERRIDES,
+): { number: string; runs: RailRun[]; changes: RailOverride[] } | null {
+  const known = data.trains.some((t) => t.number === number) || overrides.some((o) => o.train?.number === number);
+  if (!known) return null;
+  const names = new Map(data.stations.map((s) => [s.id, s.name]));
+  const changes = railChanges(date, {}, overrides).filter((o) =>
+    o.train ? o.train.number === number : o.trains.some((n) => sameTrain(number, n)),
+  );
+  const cancelled = changes.some((o) => o.kind === "cancelled");
+  const stops = (list: RailStop[]) =>
+    list.map((s) => ({ id: s.station, name: names.get(s.station) ?? String(s.station), arrival: s.arrival, departure: s.departure }));
+  const runs: RailRun[] = [
+    ...data.trains
+      .filter((t) => t.number === number && t.from <= date && date <= t.to)
+      .map((t) => ({ route: t.route, days: t.days, from: t.from, to: t.to, today: !cancelled && runsOn(t.days, date), stops: stops(t.stops), change: null })),
+    ...changes.flatMap((o) =>
+      o.train
+        ? [{ route: o.train.route, days: o.train.days, from: o.since, to: o.until, today: runsOn(o.train.days, date), stops: stops(o.train.stops), change: o.id }]
+        : [],
+    ),
+  ];
+  const first = (r: RailRun) => (r.stops[0].departure ?? r.stops[0].arrival)!;
+  runs.sort((a, b) => first(a).localeCompare(first(b)));
+  return { number, runs, changes };
+}

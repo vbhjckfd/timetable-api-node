@@ -444,6 +444,65 @@ paths:
         '404':
           description: No such station inside Lviv.
 
+  /rail/trains/{number}:
+    get:
+      operationId: getRailTrain
+      summary: One suburban train number's runs and calls inside Lviv on a day
+      parameters:
+        - name: number
+          in: path
+          required: true
+          description: Train number as `GET /rail/stations/{id}` gives it; a number like `804/803` (both directions) with the slash as `%2F`.
+          schema:
+            type: string
+            pattern: '^\d+(/\d+)*$'
+        - name: date
+          in: query
+          required: false
+          description: Lviv calendar date, YYYY-MM-DD. Default today.
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: The runs whose timetable is valid on the date, in time order.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  date: { type: string, format: date }
+                  number: { type: string }
+                  runs:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        route: { type: string }
+                        days: { type: string }
+                        from: { type: string, format: date }
+                        to: { type: string, format: date, nullable: true }
+                        today: { type: boolean, description: Runs on the date, announced cancellations applied. }
+                        stops:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              id: { type: integer }
+                              name: { type: string }
+                              arrival: { type: string, nullable: true }
+                              departure: { type: string, nullable: true }
+                        change: { type: string, nullable: true }
+                  changes:
+                    type: array
+                    items:
+                      type: object
+                required: [date, number, runs, changes]
+        '400':
+          description: Malformed number or date.
+        '404':
+          description: No such train number.
+
   /trip:
     get:
       operationId: findRoutesBetween

@@ -32,6 +32,7 @@ import getDisruptionsAction from "./actions/getDisruptionsAction.ts";
 import getRailAction from "./actions/getRailAction.ts";
 import getRailStationAction from "./actions/getRailStationAction.ts";
 import getRailGtfsAction from "./actions/getRailGtfsAction.ts";
+import getRailTrainAction from "./actions/getRailTrainAction.ts";
 import findRoutesBetweenAction from "./actions/findRoutesBetweenAction.ts";
 import {
   buildMcpServerCard,
@@ -182,6 +183,7 @@ app.get("/disruptions", getDisruptionsAction);
 app.get("/rail", getRailAction);
 app.get("/rail/gtfs.zip", getRailGtfsAction);
 app.get("/rail/stations/:id", getRailStationAction);
+app.get("/rail/trains/:number", getRailTrainAction);
 app.get("/trip", liveDataRateLimiter, findRoutesBetweenAction);
 
 app.get("/sitemap.xml", sitemapAction);
