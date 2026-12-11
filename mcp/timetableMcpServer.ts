@@ -48,7 +48,7 @@ import {
 import type { RoutesBetween, StopEta, StopSummary, TransferOption, TripEnd, TripLeg } from "../services/transitLookupService.ts";
 import { parseTripTime, scheduledHeadway, scheduleTrip } from "../services/tripScheduleService.ts";
 import { activeDisruptions, kyivDate, servedFilter, tripDisruptions } from "../services/disruptionService.ts";
-import { railChanges, railData, stationTimetable } from "../services/railService.ts";
+import { railChanges, railData, stationChanges, stationTimetable } from "../services/railService.ts";
 import type { DisruptionFilter } from "../services/disruptionService.ts";
 import { distanceMeters, formatRouteName } from "../utils/appHelpers.ts";
 import type { ScheduleByDayType } from "../utils/stopScheduleByDayType.ts";
@@ -1954,7 +1954,7 @@ function registerTools(server: McpServer): void {
         }
         const timetable = stationTimetable(match.id, day)!;
         const calls = from ? timetable.calls.filter((c) => (c.departure ?? c.arrival)! >= from) : timetable.calls;
-        return ok("get_city_trains", { ...base, station: timetable.station, calls });
+        return ok("get_city_trains", { ...base, station: timetable.station, calls, changes: stationChanges(match.id, day) });
       });
     },
   );

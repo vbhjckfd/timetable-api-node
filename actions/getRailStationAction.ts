@@ -1,10 +1,10 @@
 import type { Request, Response } from "express";
 import { kyivDate } from "../services/disruptionService.ts";
-import { railChanges, stationTimetable } from "../services/railService.ts";
+import { stationChanges, stationTimetable } from "../services/railService.ts";
 
 /**
  * The suburban trains calling at one of the city's stations (ElTrain id) on a
- * day, today unless `?date=YYYY-MM-DD`, with the changes in force that day.
+ * day, today unless `?date=YYYY-MM-DD`, with the changes in force that day to the trains one boards there.
  * Timetable only: these trains report no position.
  */
 export default (req: Request, res: Response) => {
@@ -21,5 +21,5 @@ export default (req: Request, res: Response) => {
   res
     .set("Cache-Control", `public, max-age=0, s-maxage=${5 * 60}`)
     .set("Cache-Tag", "long")
-    .json({ date, ...timetable, changes: railChanges(date) });
+    .json({ date, ...timetable, changes: stationChanges(timetable.station.id, date) });
 };

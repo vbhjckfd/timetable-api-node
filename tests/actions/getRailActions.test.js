@@ -5,6 +5,7 @@ vi.mock("../../services/railService.js", () => ({
   railData: vi.fn(() => ({ generated_at: "2026-12-10T00:00:00Z", stations: [{ id: 3851, name: "Персенківка" }], trains: [] })),
   railChanges: vi.fn(() => [{ id: "now" }]),
   railOverrides: vi.fn(() => []),
+  stationChanges: vi.fn(() => [{ id: "here" }]),
   stationTimetable: vi.fn((id) => (id === 3851 ? { station: { id: 3851 }, calls: [{ number: "6063" }] } : null)),
 }));
 vi.mock("../../services/railGtfs.js", () => ({
@@ -48,7 +49,7 @@ describe("getRailStationAction", () => {
     getRailStationAction(req, res);
     expect(stationTimetable).toHaveBeenCalledWith(3851, "2026-12-11");
     expect(res.json).toHaveBeenCalledWith(
-      expect.objectContaining({ date: "2026-12-11", station: { id: 3851 }, calls: [{ number: "6063" }] }),
+      expect.objectContaining({ date: "2026-12-11", station: { id: 3851 }, calls: [{ number: "6063" }], changes: [{ id: "here" }] }),
     );
   });
 

@@ -136,6 +136,24 @@ export function railChanges(date: string, { upcoming = false } = {}, overrides: 
   return overrides.filter((o) => (upcoming || o.since <= date) && (!o.until || date <= o.until));
 }
 
+const boardsAt = (stops: { station: number }[], stationId: number): boolean => {
+  const at = stops.findIndex((s) => s.station === stationId);
+  return at >= 0 && at < stops.length - 1;
+};
+
+/** The changes in force on a date to trains one boards at a station. */
+export function stationChanges(
+  stationId: number,
+  date: string,
+  data: RailData = RAIL,
+  overrides: RailOverride[] = OVERRIDES,
+): RailOverride[] {
+  const here = data.trains.filter((t) => boardsAt(t.stops, stationId)).map((t) => t.number);
+  return railChanges(date, {}, overrides).filter((o) =>
+    o.train ? boardsAt(o.train.stops, stationId) : o.trains.some((n) => here.some((number) => sameTrain(number, n))),
+  );
+}
+
 export interface RailCall {
   number: string;
   route: string;
@@ -178,10 +196,10 @@ export function stationTimetable(
   ];
   const calls: RailCall[] = [];
   for (const t of running) {
-    const at = t.stops.findIndex((s) => s.station === stationId);
     // Its last call in the city (where it ends, or leaves for the suburbs) is
     // no boarding for a ride in the city.
-    if (at < 0 || at === t.stops.length - 1) continue;
+    if (!boardsAt(t.stops, stationId)) continue;
+    const at = t.stops.findIndex((s) => s.station === stationId);
     const here = t.stops[at];
     calls.push({
       number: t.number,

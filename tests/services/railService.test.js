@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseRailOverrides, railChanges, runsOn, stationTimetable } from "../../services/railService.js";
+import { parseRailOverrides, railChanges, runsOn, stationChanges, stationTimetable } from "../../services/railService.js";
 
 // 2026-12-11 is a Friday, 2026-12-13 a Sunday.
 describe("runsOn", () => {
@@ -133,5 +133,23 @@ describe("railChanges", () => {
   it("lists the changes in force on a date, and with upcoming those announced for later", () => {
     expect(railChanges("2026-12-11", { upcoming: false }, overrides).map((o) => o.id)).toEqual(["now"]);
     expect(railChanges("2026-12-11", { upcoming: true }, overrides).map((o) => o.id)).toEqual(["now", "later"]);
+  });
+});
+
+describe("stationChanges", () => {
+  const overrides = parseRailOverrides([
+    { id: "6063-off", kind: "cancelled", reason: "r", since: "2026-12-01", until: null, trains: ["6063"] },
+    { id: "6062-off", kind: "cancelled", reason: "r", since: "2026-12-01", until: null, trains: ["6062"] },
+    {
+      id: "extra", kind: "added", reason: "r", since: "2026-12-01", until: null,
+      train: { number: "6031", route: "Сихів – Персенківка", days: "щоденно",
+        stops: [{ station: 4000, arrival: null, departure: "06:00" }, { station: 3851, arrival: "06:10", departure: null }] },
+    },
+  ]);
+
+  it("keeps only the changes to trains one boards at the station", () => {
+    // 6063 ends at Приміський and 6062 at Сихів: nobody boards them there.
+    expect(stationChanges(5001, "2026-12-11", data, overrides).map((o) => o.id)).toEqual(["6062-off"]);
+    expect(stationChanges(4000, "2026-12-11", data, overrides).map((o) => o.id)).toEqual(["extra"]);
   });
 });
