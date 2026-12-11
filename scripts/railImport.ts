@@ -121,6 +121,9 @@ export const CITY_STATION_IDS = [
   3521, // Дубляни-Львівські: Муроване, Стадіон (А09)
 ];
 
+/** ElTrain cuts long names short: the names to show instead. */
+const FULL_NAMES: Record<number, string> = { 3521: "Дубляни-Львівські" };
+
 async function get(url: string): Promise<string> {
   const res = await fetch(url, { headers: { "User-Agent": "lad.lviv.ua timetable import" } });
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
@@ -134,7 +137,7 @@ async function main(outPath: string): Promise<void> {
   const stations: StationInfo[] = CITY_STATION_IDS.map((sid) => {
     const s = all.find((x) => Number(x.sid) === sid);
     if (!s) throw new Error(`Station ${sid} is gone from ElTrain`);
-    return { sid, name: s.name, halt: s.zp === "1", lat: Number(s.lat), lng: Number(s.lng) };
+    return { sid, name: FULL_NAMES[sid] ?? s.name, halt: s.zp === "1", lat: Number(s.lat), lng: Number(s.lng) };
   });
   const rows: Record<number, StationRow[]> = {};
   for (const { sid, name } of stations) {

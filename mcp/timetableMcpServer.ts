@@ -156,7 +156,7 @@ Block types:
 - \`get_route_static\` departure times (\`departures\` and \`schedule.workday\`/\`saturday\`/\`sunday\`) are only populated for the first stop of each direction. Saturday and Sunday timetables can differ; \`schedule.weekend\` merges both days and is kept only for backward compatibility.
 - \`direction\` is the index into \`get_route_static\`'s \`stops\` array (0 = outbound, 1 = return); \`destination\` is the name of that direction's last stop.
 - Detours, suspended routes and moved stops are not in the GTFS feed. \`get_stop_realtime\`, \`get_route_static\`, \`get_route_realtime\` and \`find_routes_between\` add a \`disruptions\` array when an announced one touches their routes or stops; always tell the user about it, since stop lists and timetables do not reflect it.
-- \`get_city_trains\` is the railway's timetable, not city transport: no live positions, the city's tickets (Леокарта) are not valid, and \`find_routes_between\` does not plan train legs.
+- \`get_city_trains\` is the railway's timetable, not city transport: no live positions, the city's tickets (ЛеоКарт) are not valid, and \`find_routes_between\` does not plan train legs.
 - \`find_routes_between\` allows at most one interchange, made within a walkable stop cluster (≤ 300 m). Suspended routes and stops a detour skips are left out. \`walk_meters\` means the two stops are a short walk apart and no ride is needed; otherwise empty \`options\` and \`transfer_options\` mean the trip needs two or more transfers.
 `;
 
@@ -1918,7 +1918,7 @@ function registerTools(server: McpServer): void {
       title: "Get City Trains",
       description:
         "Suburban trains (електрички) calling at the railway stations of Lviv and of the suburbs a city bus reaches (Львів-Головний, Приміський, Підзамче, Сихів, Персенківка, Рясне, Брюховичі, Зимна Вода, Підбірці and others), only trains with two or more calls among them, from the railway's timetable: number, route, time at the station, the train's other calls in the city, and announced cancellations or extra trains. " +
-        "Not city transport: no live positions, and Леокарта and city tickets are not valid. " +
+        "Not city transport: no live positions, and ЛеоКарт and city tickets are not valid. " +
         "Omit `station` to list the stations. Times start from now for today unless `after` is given.",
       annotations: { ...TOOL_ANNOTATIONS, title: "Get City Trains" },
       inputSchema: z.object({
