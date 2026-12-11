@@ -6,7 +6,7 @@
  * ElTrain has no feed: each station page is a server-rendered table of every
  * train calling there, with its days and the dates the timetable is valid.
  * A train's calls inside the city come from grouping those rows by ElTrain's
- * train id. Run weekly by .github/workflows/rail-import.yml, which commits the
+ * train id. Run weekly by scripts/railImportWeekly.sh (a launchd agent), which commits the
  * result, or by hand (`npm run rail:import`): the build itself must not depend
  * on a government site being up.
  */
