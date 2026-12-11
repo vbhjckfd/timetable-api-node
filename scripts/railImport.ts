@@ -6,9 +6,9 @@
  * ElTrain has no feed: each station page is a server-rendered table of every
  * train calling there, with its days and the dates the timetable is valid.
  * A train's calls inside the city come from grouping those rows by ElTrain's
- * train id. Run by hand (`npm run rail:import`) and commit the result: the
- * timetable changes a few times a year, and the build must not depend on a
- * government site being up.
+ * train id. Run weekly by .github/workflows/rail-import.yml, which commits the
+ * result, or by hand (`npm run rail:import`): the build itself must not depend
+ * on a government site being up.
  */
 import { writeFileSync } from "node:fs";
 import { runsOn, type RailData, type RailTrain } from "../services/railService.ts";
