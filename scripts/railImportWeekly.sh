@@ -35,7 +35,7 @@ if [ "$after" -lt $(( before * 2 / 3 )) ]; then
   exit 1
 fi
 
-TZ=UTC npx vitest run --silent tests/services/railService.test.js tests/services/railGtfs.test.js \
+TZ=UTC npx vitest run tests/services/railService.test.js tests/services/railGtfs.test.js \
   tests/actions/getRailActions.test.js tests/scripts/railImport.test.js
 
 git add data/rail.json
