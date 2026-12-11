@@ -183,7 +183,7 @@ const globalIgnoreStopList = ["45002", "45001", "2551851", "4671"];
       return null;
     }
 
-    if ([83, 139, 142].includes(code)) {
+    if ([83, 139, 142, 1057].includes(code)) { // 1057 "Вилучити" ("remove"): a stray stop left in the feed
       console.warn(`Manually skipped stop with code ${code}`);
       return null;
     }
