@@ -1,12 +1,11 @@
 #!/bin/bash
-# Weekly suburban timetable import, run by a launchd agent on a machine that
-# can reach swrailway.gov.ua (it does not answer GitHub's or Google's runners).
+# Weekly suburban timetable import, run by a local Claude scheduled task
+# (rail-import-weekly) on a machine that can reach swrailway.gov.ua (it does not answer GitHub's or Google's runners).
 # Works in its own detached worktree, so the checkout you edit is never touched:
 # scrape ElTrain into data/rail.json, refuse a suspicious drop in trains, run the
 # rail tests, then push the commit straight to master, which Cloud Build deploys.
 #
-#   scripts/railImportWeekly.sh            # what launchd runs
-#   launchctl kickstart gui/$(id -u)/ua.lad.rail-import   # run it now
+#   scripts/railImportWeekly.sh
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
