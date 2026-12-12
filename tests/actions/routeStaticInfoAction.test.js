@@ -5,7 +5,8 @@ vi.mock("../../connections/timetableSqliteDb.js", () => ({
   default: { getCollection: vi.fn() },
 }));
 
-vi.mock("../../utils/appHelpers.js", () => ({
+vi.mock("../../utils/appHelpers.js", async (importOriginal) => ({
+  distanceMeters: (await importOriginal()).distanceMeters,
   normalizeRouteName: vi.fn((n) => n),
   shapes_by_direction: vi.fn(() => [[[49.845, 24.023]], [[49.846, 24.024]]]),
   secondsUntilImportDone: vi.fn(() => 3600),
@@ -107,6 +108,23 @@ describe("routeStaticInfoAction", () => {
         type: "bus",
       }),
     );
+  });
+
+  it("names the train station a stop is a short walk from, and none for the others", async () => {
+    // ~100 m from Підзамче station; mockStop is nowhere near a station.
+    const nearStation = { ...mockStop, code: "1002", location: { coordinates: [49.8520, 24.034] } };
+    db.getCollection.mockImplementation((name) => {
+      if (name === "routes")
+        return { findOne: vi.fn().mockReturnValue({ ...mockRoute, stops_by_shape: { 0: ["1001", "1002"], 1: [] } }), find: vi.fn() };
+      if (name === "stops") return { find: vi.fn().mockReturnValue([mockStop, nearStation]) };
+    });
+
+    const res = makeRes();
+    await routeStaticInfoAction({ params: { name: "А01" } }, res, vi.fn());
+
+    const [far, near] = res.send.mock.calls[0][0].stops[0];
+    expect(far.rail_station).toBeNull();
+    expect(near.rail_station).toEqual({ id: 3838, name: "Підзамче", distance: 97 });
   });
 
   it("looks up route by numeric external_id when param is numeric", async () => {

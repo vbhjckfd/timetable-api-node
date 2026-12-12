@@ -9,6 +9,7 @@
 import * as z from "zod/v4";
 import rawRail from "../data/rail.json" with { type: "json" };
 import rawOverrides from "../data/railOverrides.json" with { type: "json" };
+import { distanceMeters } from "../utils/appHelpers.ts";
 
 export interface RailStation {
   /** ElTrain's station id (`?sid=`). */
@@ -130,6 +131,25 @@ const OVERRIDES = parseRailOverrides(rawOverrides);
 
 export const railData = (): RailData => RAIL;
 export const railOverrides = (): RailOverride[] => OVERRIDES;
+
+/** Straight-line metres that make about five minutes on foot (streets add ~30%, 80 m a minute). */
+const TRANSFER_WALK_METERS = 330;
+
+/** The rail station within a five-minute walk of a point, nearest first; null when there is none. */
+export function railStationNear(
+  lat: number,
+  lng: number,
+  stations: RailStation[] = RAIL.stations,
+): { id: number; name: string; distance: number } | null {
+  let best: { id: number; name: string; distance: number } | null = null;
+  for (const s of stations) {
+    const distance = Math.round(distanceMeters(lat, lng, s.lat, s.lng));
+    if (distance <= TRANSFER_WALK_METERS && (!best || distance < best.distance)) {
+      best = { id: s.id, name: s.name, distance };
+    }
+  }
+  return best;
+}
 
 /** The changes in force on a date; with upcoming, also those announced for a later one. */
 export function railChanges(date: string, { upcoming = false } = {}, overrides: RailOverride[] = OVERRIDES): RailOverride[] {

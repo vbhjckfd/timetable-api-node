@@ -876,6 +876,8 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Transfer'
+        rail_station:
+          $ref: '#/components/schemas/NearbyRailStation'
         departures:
           type: array
           description: >
@@ -979,6 +981,24 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Transfer'
+        rail_station:
+          $ref: '#/components/schemas/NearbyRailStation'
+
+    NearbyRailStation:
+      type: object
+      nullable: true
+      description: >
+        The suburban rail station («Міська електричка») within about a
+        five-minute walk of this stop, the nearest one; null when there is none.
+      properties:
+        id:
+          type: integer
+          description: ElTrain station id, as in /rail/stations/{id}.
+        name:
+          type: string
+        distance:
+          type: integer
+          description: Straight-line metres from the stop.
 
     VehicleInfo:
       type: object

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseRailOverrides, railChanges, runsOn, stationChanges, stationTimetable, trainTimetable } from "../../services/railService.js";
+import { parseRailOverrides, railStationNear, railChanges, runsOn, stationChanges, stationTimetable, trainTimetable } from "../../services/railService.js";
 
 // 2026-12-11 is a Friday, 2026-12-13 a Sunday.
 describe("runsOn", () => {
@@ -203,5 +203,22 @@ describe("trainTimetable", () => {
     expect(t.runs).toHaveLength(1);
     expect(t.runs[0]).toMatchObject({ today: true, change: "extra", from: "2026-12-01", to: null });
     expect(t.changes.map((c) => c.id)).toEqual(["extra"]);
+  });
+});
+
+describe("railStationNear", () => {
+  const stations = [
+    { id: 1, name: "Підзамче", halt: false, lat: 49.8506, lng: 24.0442 },
+    { id: 2, name: "Сихів", halt: true, lat: 49.8000, lng: 24.0500 },
+  ];
+
+  it("names the station a stop is within a five-minute walk of, with the distance", () => {
+    // ~150 m north of Підзамче.
+    expect(railStationNear(49.85195, 24.0442, stations)).toEqual({ id: 1, name: "Підзамче", distance: 150 });
+  });
+
+  it("gives nothing past a five-minute walk", () => {
+    // ~500 m north of Підзамче.
+    expect(railStationNear(49.8551, 24.0442, stations)).toBeNull();
   });
 });

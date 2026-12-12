@@ -135,6 +135,22 @@ describe("vehicleInfoAction", () => {
     });
   });
 
+  it("names the train station an upcoming stop is a short walk from", async () => {
+    getVehiclesLocations.mockResolvedValue([mockVehicleEntity]);
+    getArrivalTimes.mockResolvedValue([mockArrivalEntity]);
+    // ~100 m from Підзамче station.
+    const nearStation = { ...mockStop, location: { coordinates: [49.8520, 24.034] } };
+    db.getCollection.mockImplementation((name) => {
+      if (name === "stops") return { find: vi.fn().mockReturnValue([nearStation]) };
+      if (name === "routes") return { findOne: vi.fn().mockReturnValue(mockRoute) };
+    });
+
+    const res = makeRes();
+    await vehicleInfoAction({ params: { vehicleId: "VH42" } }, res, vi.fn());
+
+    expect(res.send.mock.calls[0][0].arrivals[0].rail_station).toEqual({ id: 3838, name: "Підзамче", distance: 97 });
+  });
+
   it("reports a missing licence plate as null, not an empty string", async () => {
     getVehiclesLocations.mockResolvedValue([
       {

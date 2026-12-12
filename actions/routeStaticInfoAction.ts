@@ -10,6 +10,7 @@ import { stopScheduleByDayType } from "../utils/stopScheduleByDayType.ts";
 import type { ScheduleByDayType } from "../utils/stopScheduleByDayType.ts";
 import db from "../connections/timetableSqliteDb.ts";
 import type { RouteDoc, StopDoc } from "../types/domain.ts";
+import { railStationNear } from "../services/railService.ts";
 
 export default async (req: Request<{ name: string }>, res: Response, next: NextFunction) => {
   const cacheAgeSeconds = 30 * 24 * 3600;
@@ -60,6 +61,7 @@ export default async (req: Request<{ name: string }>, res: Response, next: NextF
           name: s.name,
           loc: [s.location.coordinates[0], s.location.coordinates[1]],
           transfers: transfers,
+          rail_station: railStationNear(s.location.coordinates[0], s.location.coordinates[1]),
           departures: departures,
           schedule,
         };
