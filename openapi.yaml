@@ -989,7 +989,7 @@ components:
       nullable: true
       description: >
         The suburban rail station («Міська електричка») within about a
-        five-minute walk of this stop, the nearest one; null when there is none.
+        seven-minute walk (450 m) of this stop, the nearest one; null when there is none.
       properties:
         id:
           type: integer

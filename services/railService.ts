@@ -132,10 +132,13 @@ const OVERRIDES = parseRailOverrides(rawOverrides);
 export const railData = (): RailData => RAIL;
 export const railOverrides = (): RailOverride[] => OVERRIDES;
 
-/** Straight-line metres that make about five minutes on foot (streets add ~30%, 80 m a minute). */
-const TRANSFER_WALK_METERS = 330;
+/**
+ * Straight-line metres that make about seven minutes on foot (streets add ~30%, 80 m a minute):
+ * enough for Приміський вокзал stop, 416 m from Львів-Приміський.
+ */
+const TRANSFER_WALK_METERS = 450;
 
-/** The rail station within a five-minute walk of a point, nearest first; null when there is none. */
+/** The rail station within a seven-minute walk of a point, nearest first; null when there is none. */
 export function railStationNear(
   lat: number,
   lng: number,

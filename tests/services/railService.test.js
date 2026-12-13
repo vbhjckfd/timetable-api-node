@@ -212,12 +212,17 @@ describe("railStationNear", () => {
     { id: 2, name: "Сихів", halt: true, lat: 49.8000, lng: 24.0500 },
   ];
 
-  it("names the station a stop is within a five-minute walk of, with the distance", () => {
+  it("names the station a stop is within a short walk of, with the distance", () => {
     // ~150 m north of Підзамче.
     expect(railStationNear(49.85195, 24.0442, stations)).toEqual({ id: 1, name: "Підзамче", distance: 150 });
   });
 
-  it("gives nothing past a five-minute walk", () => {
+  it("reaches a station about seven minutes away, as Приміський вокзал stop is from Львів-Приміський", () => {
+    // ~420 m north of Підзамче.
+    expect(railStationNear(49.85438, 24.0442, stations)).toEqual({ id: 1, name: "Підзамче", distance: 420 });
+  });
+
+  it("gives nothing past a seven-minute walk", () => {
     // ~500 m north of Підзамче.
     expect(railStationNear(49.8551, 24.0442, stations)).toBeNull();
   });
