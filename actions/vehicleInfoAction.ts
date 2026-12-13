@@ -2,7 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 import * as metrics from "../utils/metrics.ts";
 import db from "../connections/timetableSqliteDb.ts";
 import type { RouteDoc, StopDoc } from "../types/domain.ts";
-import { railStationNear } from "../services/railService.ts";
+import { keepClosestRailStation, railStationNear } from "../services/railService.ts";
 import { formatRouteName, isLowFloor } from "../utils/appHelpers.ts";
 import {
   getVehiclesLocations,
@@ -70,7 +70,7 @@ export default async (req: Request<{ vehicleId: string }>, res: Response, next: 
     // Same rule as /routes/dynamic and /transport, so the vehicle page can
     // mark its marker without a second request.
     lowfloor: routeLocal ? isLowFloor(null, vehicleEntity, routeLocal) : false,
-    arrivals: arrivalTimes.map((item) => {
+    arrivals: keepClosestRailStation(arrivalTimes.map((item) => {
       const stop = stopIdsMap[item.stopId!];
       const transfers = stop.transfers
         .map((i) => {
@@ -99,6 +99,6 @@ export default async (req: Request<{ vehicleId: string }>, res: Response, next: 
           ? railStationNear(stop.location.coordinates[0], stop.location.coordinates[1])
           : null,
       };
-    }),
+    })),
   });
 };

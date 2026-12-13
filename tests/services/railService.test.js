@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseRailOverrides, railStationNear, railChanges, runsOn, stationChanges, stationTimetable, trainTimetable } from "../../services/railService.js";
+import { keepClosestRailStation, parseRailOverrides, railStationNear, railChanges, runsOn, stationChanges, stationTimetable, trainTimetable } from "../../services/railService.js";
 
 // 2026-12-11 is a Friday, 2026-12-13 a Sunday.
 describe("runsOn", () => {
@@ -220,5 +220,19 @@ describe("railStationNear", () => {
   it("gives nothing past a five-minute walk", () => {
     // ~500 m north of Підзамче.
     expect(railStationNear(49.8551, 24.0442, stations)).toBeNull();
+  });
+});
+
+describe("keepClosestRailStation", () => {
+  it("leaves each station only on the stop closest to it", () => {
+    const p = (distance) => ({ id: 1, name: "Підзамче", distance });
+    const h = { id: 2, name: "Львів-Головний", distance: 70 };
+    const stops = [
+      { code: 1, rail_station: p(162) },
+      { code: 2, rail_station: p(289) },
+      { code: 3, rail_station: null },
+      { code: 4, rail_station: h },
+    ];
+    expect(keepClosestRailStation(stops).map((s) => s.rail_station)).toEqual([p(162), null, null, h]);
   });
 });

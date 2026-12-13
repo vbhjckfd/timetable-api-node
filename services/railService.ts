@@ -151,6 +151,24 @@ export function railStationNear(
   return best;
 }
 
+type NearbyRail = { rail_station: { id: number; distance: number } | null };
+
+/** Along one run of stops, a station names only the stop closest to it; the rest drop it. */
+export function keepClosestRailStation<T extends NearbyRail>(stops: T[]): T[] {
+  const closest = new Map<number, number>();
+  for (const s of stops) {
+    const r = s.rail_station;
+    if (r && r.distance < (closest.get(r.id) ?? Infinity)) closest.set(r.id, r.distance);
+  }
+  const kept = new Set<number>();
+  return stops.map((s) => {
+    const r = s.rail_station;
+    if (!r || kept.has(r.id) || closest.get(r.id) !== r.distance) return r ? { ...s, rail_station: null } : s;
+    kept.add(r.id);
+    return s;
+  });
+}
+
 /** The changes in force on a date; with upcoming, also those announced for a later one. */
 export function railChanges(date: string, { upcoming = false } = {}, overrides: RailOverride[] = OVERRIDES): RailOverride[] {
   return overrides.filter((o) => (upcoming || o.since <= date) && (!o.until || date <= o.until));

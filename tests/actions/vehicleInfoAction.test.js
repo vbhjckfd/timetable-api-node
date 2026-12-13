@@ -151,6 +151,26 @@ describe("vehicleInfoAction", () => {
     expect(res.send.mock.calls[0][0].arrivals[0].rail_station).toEqual({ id: 3838, name: "Підзамче", distance: 97 });
   });
 
+  it("names the train station only on the upcoming stop closest to it", async () => {
+    getVehiclesLocations.mockResolvedValue([mockVehicleEntity]);
+    const second = { ...mockArrivalEntity.tripUpdate.stopTimeUpdate[0], stopId: "MG1002", stopSequence: 2, arrival: { time: 1100 } };
+    getArrivalTimes.mockResolvedValue([
+      { tripUpdate: { ...mockArrivalEntity.tripUpdate, stopTimeUpdate: [...mockArrivalEntity.tripUpdate.stopTimeUpdate, second] } },
+    ]);
+    // ~210 m, then ~100 m from Підзамче station.
+    const lessNear = { ...mockStop, location: { coordinates: [49.8530, 24.034] } };
+    const near = { ...mockStop, microgiz_id: "MG1002", code: 1002, location: { coordinates: [49.8520, 24.034] } };
+    db.getCollection.mockImplementation((name) => {
+      if (name === "stops") return { find: vi.fn().mockReturnValue([lessNear, near]) };
+      if (name === "routes") return { findOne: vi.fn().mockReturnValue(mockRoute) };
+    });
+
+    const res = makeRes();
+    await vehicleInfoAction({ params: { vehicleId: "VH42" } }, res, vi.fn());
+
+    expect(res.send.mock.calls[0][0].arrivals.map((a) => a.rail_station?.distance ?? null)).toEqual([null, 97]);
+  });
+
   it("reports a missing licence plate as null, not an empty string", async () => {
     getVehiclesLocations.mockResolvedValue([
       {

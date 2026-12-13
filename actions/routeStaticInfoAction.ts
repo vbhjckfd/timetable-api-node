@@ -10,7 +10,7 @@ import { stopScheduleByDayType } from "../utils/stopScheduleByDayType.ts";
 import type { ScheduleByDayType } from "../utils/stopScheduleByDayType.ts";
 import db from "../connections/timetableSqliteDb.ts";
 import type { RouteDoc, StopDoc } from "../types/domain.ts";
-import { railStationNear } from "../services/railService.ts";
+import { keepClosestRailStation, railStationNear } from "../services/railService.ts";
 
 export default async (req: Request<{ name: string }>, res: Response, next: NextFunction) => {
   const cacheAgeSeconds = 30 * 24 * 3600;
@@ -32,7 +32,7 @@ export default async (req: Request<{ name: string }>, res: Response, next: NextF
   let shapes = shapes_by_direction(routeLocal);
 
   for (const key of [0, 1]) {
-    stopsByShape[key] = routeLocal.stops_by_shape[String(key)]
+    stopsByShape[key] = keepClosestRailStation(routeLocal.stops_by_shape[String(key)]
       .filter((st) => !!allStops[st])
       .map((st) => allStops[st])
       .map((s, index) => {
@@ -65,7 +65,7 @@ export default async (req: Request<{ name: string }>, res: Response, next: NextF
           departures: departures,
           schedule,
         };
-      });
+      }));
   }
 
   //if (shapes.some((i) => {return !i.length})) return res.sendStatus(500);
