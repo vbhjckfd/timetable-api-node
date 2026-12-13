@@ -36,7 +36,7 @@ jobs:
 
       # What the last successful run saw: the page's update time and the news links.
       - name: Restore monitor state
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: .monitor/state.json
           key: disruptions-monitor-${{ github.run_id }}
@@ -149,7 +149,7 @@ jobs:
       # Saved only after a run that went through, so a failed one is retried.
       - name: Save monitor state
         if: steps.sources.outputs.changed == 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: .monitor/state.json
           key: disruptions-monitor-${{ github.run_id }}
