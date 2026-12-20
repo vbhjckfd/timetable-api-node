@@ -1,18 +1,46 @@
 import { describe, expect, it } from "vitest";
 import { nextState, rssItems, zaxidArticle } from "../../scripts/disruptionSources.js";
 
-const page = (article) =>
+const page = (article, body = "") =>
   `<html><head><script type="application/ld+json">{"@type":"Organization","name":"ZAXID.NET"}</script>` +
-  `<script type="application/ld+json">${JSON.stringify(article)}</script></head><body></body></html>`;
+  `<script type="application/ld+json">${JSON.stringify(article)}</script></head><body>${body}</body></html>`;
 
 describe("zaxidArticle", () => {
-  it("reads the modified time and text from the NewsArticle JSON-LD", () => {
-    const html = page({ "@type": "NewsArticle", dateModified: "2026-12-09T09:10:44+02:00", articleBody: "Ремонт вул. Мазепи" });
-    expect(zaxidArticle(html)).toEqual({ modified: "2026-12-09T09:10:44+02:00", body: "Ремонт вул. Мазепи" });
+  const article = { "@type": "NewsArticle", dateModified: "2026-12-20T09:32:56+02:00", articleBody: "Зокрема: Водночас" };
+
+  it("reads the modified time from the JSON-LD and the text, lists included, from the page", () => {
+    const html = page(
+      article,
+      `<ul><li>До теми</li></ul>
+      <div id="newsSummary" class="newsSummary1639867">
+        <h3>Вулиця Мазепи</h3>
+        <p>Зокрема:</p>
+        <div class="media_embed"><div><iframe src="x"></iframe></div></div>
+        <ul>
+         <li>автобуси № 46 та № 55а — вул. П.&nbsp;Орлика;</li>
+         <li>автобуси № 12 &amp; № 34 — <a href="/x">вул. І. Миколайчука</a>.</li>
+        </ul>
+        <script>var ad = "реклама";</script>
+        <p>Водночас автобуси № 7 продовжать курсувати.</p>
+      </div>
+      <div class="text_error">Якщо Ви виявили помилку</div>`,
+    );
+    expect(zaxidArticle(html)).toEqual({
+      modified: "2026-12-20T09:32:56+02:00",
+      body: [
+        "Вулиця Мазепи",
+        "Зокрема:",
+        "- автобуси № 46 та № 55а — вул. П. Орлика;",
+        "- автобуси № 12 & № 34 — вул. І. Миколайчука.",
+        "Водночас автобуси № 7 продовжать курсувати.",
+      ].join("\n"),
+    });
   });
 
   it("throws when the page has no article, so a layout change fails the run instead of going quiet", () => {
     expect(() => zaxidArticle("<html>Перевірка з'єднання</html>")).toThrow(/NewsArticle/);
+    expect(() => zaxidArticle(page(article))).toThrow(/newsSummary/);
+    expect(() => zaxidArticle(page(article, `<div id="newsSummary"></div>`))).toThrow(/newsSummary/);
   });
 });
 
