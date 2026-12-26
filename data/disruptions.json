@@ -115,8 +115,8 @@
     "kind": "detour",
     "reason": "Ремонт вул. Гетьмана І. Мазепи від П. Орлика до Інструментальної",
     "since": "2026-11-23",
-    "until": null,
-    "until_text": "орієнтовно до кінця 2026 року",
+    "until": "2026-12-20",
+    "until_text": "до 20 грудня, 16:00",
     "routes": ["А12", "А17", "А34", "А46", "А51", "А55", "А84"],
     "detour": {
       "via": ["вул. П. Орлика", "вул. Тичини", "вул. Хвильового", "вул. Інструментальна"]
@@ -127,13 +127,58 @@
     "url": "https://zaxid.net/grafiki_remontiv_vulits_u_lvovi_yak_obyihati_karta_aktualni_remonti_dorig_u_lvovi_n1639867"
   },
   {
+    "id": "mazepy-reopened-a46-a55",
+    "kind": "detour",
+    "reason": "Ремонт вул. Гетьмана І. Мазепи від вул. Миколайчука до вул. П. Орлика",
+    "since": "2026-12-20",
+    "until": null,
+    "until_text": null,
+    "routes": ["А46", "А55"],
+    "detour": {
+      "via": ["вул. П. Орлика", "вул. Віри, Надії, Любові"]
+    },
+    "note": "З 16:00 20 грудня. В обох напрямках, без заїзду до лікарні святого Пантелеймона. У повідомленні маршрут А55 названо №55а.",
+    "source": "ZAXID.NET",
+    "url": "https://zaxid.net/grafiki_remontiv_vulits_u_lvovi_yak_obyihati_karta_aktualni_remonti_dorig_u_lvovi_n1639867"
+  },
+  {
+    "id": "mazepy-reopened-shchurata",
+    "kind": "detour",
+    "reason": "Ремонт вул. Гетьмана І. Мазепи від вул. Миколайчука до вул. П. Орлика",
+    "since": "2026-12-20",
+    "until": null,
+    "until_text": null,
+    "routes": ["А17", "А84"],
+    "detour": {
+      "via": ["вул. П. Орлика", "вул. Віри, Надії, Любові"]
+    },
+    "note": "З 16:00 20 грудня. У напрямку вул. Щурата — через вул. П. Орлика, у зворотному — вулицями Віри, Надії, Любові та П. Орлика, без заїзду до лікарні святого Пантелеймона.",
+    "source": "ZAXID.NET",
+    "url": "https://zaxid.net/grafiki_remontiv_vulits_u_lvovi_yak_obyihati_karta_aktualni_remonti_dorig_u_lvovi_n1639867"
+  },
+  {
+    "id": "mazepy-reopened-mykolaichuka",
+    "kind": "detour",
+    "reason": "Ремонт вул. Гетьмана І. Мазепи від вул. Миколайчука до вул. П. Орлика",
+    "since": "2026-12-20",
+    "until": null,
+    "until_text": null,
+    "routes": ["А12", "А34", "А51"],
+    "detour": {
+      "via": ["вул. П. Орлика", "вул. Миколайчука"]
+    },
+    "note": "З 16:00 20 грудня. З вул. Мазепи через вул. П. Орлика і вул. Миколайчука, з виїздом на вул. Мазепи біля зупинки «Плугова».",
+    "source": "ZAXID.NET",
+    "url": "https://zaxid.net/grafiki_remontiv_vulits_u_lvovi_yak_obyihati_karta_aktualni_remonti_dorig_u_lvovi_n1639867"
+  },
+  {
     "id": "mazepy-detour-khvylovoho",
     "kind": "detour",
     "reason": "Ремонт вул. Гетьмана І. Мазепи від П. Орлика до Інструментальної",
     "since": "2026-10-03",
     "until": null,
     "until_text": "орієнтовно до кінця 2026 року",
-    "routes": ["А07", "А31", "А41"],
+    "routes": ["А07", "А31", "А41", "А56"],
     "detour": {
       "via": ["вул. Хвильового", "вул. Інструментальна"]
     },
