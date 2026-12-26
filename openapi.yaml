@@ -1095,6 +1095,7 @@ components:
         halt: { type: boolean, description: "A halt (з.п.) rather than a station." }
         lat: { type: number }
         lng: { type: number }
+        no_trains: { type: boolean, description: "In /rail only: no train to board here runs today or later." }
       required: [id, name, halt, lat, lng]
     Disruption:
       type: object

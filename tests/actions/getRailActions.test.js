@@ -5,6 +5,7 @@ vi.mock("../../services/railService.js", () => ({
   railData: vi.fn(() => ({ generated_at: "2026-12-10T00:00:00Z", stations: [{ id: 3851, name: "Персенківка" }], trains: [] })),
   railChanges: vi.fn(() => [{ id: "now" }]),
   railOverrides: vi.fn(() => []),
+  stationHasTrains: vi.fn(() => false),
   stationChanges: vi.fn(() => [{ id: "here" }]),
   stationTimetable: vi.fn((id) => (id === 3851 ? { station: { id: 3851 }, calls: [{ number: "6063" }] } : null)),
   trainTimetable: vi.fn((n) => (n === "804/803" ? { number: n, runs: [{ route: "Рівне – Львів-Головний" }], changes: [] } : null)),
@@ -32,7 +33,7 @@ describe("getRailAction", () => {
     expect(res.set).toHaveBeenCalledWith("Cache-Control", "public, max-age=0, s-maxage=300");
     expect(res.set).toHaveBeenCalledWith("Cache-Tag", "long");
     expect(res.json).toHaveBeenCalledWith({
-      stations: [{ id: 3851, name: "Персенківка" }],
+      stations: [{ id: 3851, name: "Персенківка", no_trains: true }],
       changes: [{ id: "now" }],
       timetable_scraped_at: "2026-12-10T00:00:00Z",
     });

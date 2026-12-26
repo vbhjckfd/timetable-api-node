@@ -182,6 +182,22 @@ const boardsAt = (stops: { station: number }[], stationId: number): boolean => {
   return at >= 0 && at < stops.length - 1;
 };
 
+/**
+ * Whether any train to board at a station runs on a date or later. False is a
+ * station the timetable left behind, not one with a quiet day.
+ */
+export function stationHasTrains(
+  stationId: number,
+  date: string,
+  data: RailData = RAIL,
+  overrides: RailOverride[] = OVERRIDES,
+): boolean {
+  return (
+    data.trains.some((t) => date <= t.to && t.days !== "за вказівкою" && boardsAt(t.stops, stationId)) ||
+    railChanges(date, { upcoming: true }, overrides).some((o) => o.train && boardsAt(o.train.stops, stationId))
+  );
+}
+
 /** The changes in force on a date to trains one boards at a station. */
 export function stationChanges(
   stationId: number,

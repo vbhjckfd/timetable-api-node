@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { keepClosestRailStation, parseRailOverrides, railStationNear, railChanges, runsOn, stationChanges, stationTimetable, trainTimetable } from "../../services/railService.js";
+import { keepClosestRailStation, parseRailOverrides, railStationNear, railChanges, runsOn, stationChanges, stationHasTrains, stationTimetable, trainTimetable } from "../../services/railService.js";
 
 // 2026-12-11 is a Friday, 2026-12-13 a Sunday.
 describe("runsOn", () => {
@@ -56,6 +56,29 @@ const data = {
       stops: [{ station: 3851, arrival: "08:00", departure: "08:01" }, { station: 4000, arrival: "08:12", departure: "08:13" }] },
   ],
 };
+
+describe("stationHasTrains", () => {
+  const only = (train) => ({ ...data, trains: [{ ...data.trains[0], ...train }] });
+
+  it("counts trains one can board there, today or later", () => {
+    expect(stationHasTrains(3851, "2026-12-11", data, [])).toBe(true);
+    // Its last call: nothing to board.
+    expect(stationHasTrains(5001, "2026-12-11", only({}), [])).toBe(false);
+    expect(stationHasTrains(3851, "2026-12-11", only({ from: "2027-06-01" }), [])).toBe(true);
+  });
+
+  it("does not count a timetable that has ended, nor trains run on order only", () => {
+    expect(stationHasTrains(3851, "2026-12-25", only({ to: "2026-12-25" }), [])).toBe(true);
+    expect(stationHasTrains(3851, "2026-12-26", only({ to: "2026-12-25" }), [])).toBe(false);
+    expect(stationHasTrains(3851, "2026-12-11", only({ days: "за вказівкою" }), [])).toBe(false);
+  });
+
+  it("counts an announced extra train until it ends", () => {
+    const extra = parseRailOverrides([{ id: "x", kind: "added", reason: "Свята", since: "2026-12-20", until: "2026-12-31", train: { number: "1", route: "А – Б", stops: data.trains[0].stops } }]);
+    expect(stationHasTrains(3851, "2026-12-11", { ...data, trains: [] }, extra)).toBe(true);
+    expect(stationHasTrains(3851, "2027-01-01", { ...data, trains: [] }, extra)).toBe(false);
+  });
+});
 
 describe("stationTimetable", () => {
   it("lists the trains calling on a date in time order, each with its calls in the city", () => {
