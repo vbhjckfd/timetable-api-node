@@ -9,6 +9,7 @@ vi.mock("../../connections/timetableSqliteDb.js", () => ({
 vi.mock("../../services/microgizService.js", () => ({
   getArrivalTimes: vi.fn(),
   getVehiclesLocations: vi.fn(),
+  isGpsLost: vi.fn(),
 }));
 
 vi.mock("gtfs", () => ({
@@ -25,6 +26,7 @@ import db from "../../connections/timetableSqliteDb.js";
 import {
   getArrivalTimes,
   getVehiclesLocations,
+  isGpsLost,
 } from "../../services/microgizService.js";
 import { getTrips } from "gtfs";
 
@@ -332,6 +334,54 @@ describe("stopArrivalService.getTimetableForStop — schedule fallback", () => {
     expect(result).toHaveLength(1);
     expect(result[0].scheduled).toBeUndefined();
     expect(result[0].vehicle_id).toBe("VH1");
+  });
+
+  describe("when one route is live and another is not", () => {
+    const silentRoute = { ...scheduledRoute, external_id: "ROUTE2", short_name: "А02" };
+    const twoRouteStop = {
+      ...stopWithSchedule,
+      transfers: [
+        ...stopWithSchedule.transfers,
+        { ...stopWithSchedule.transfers[0], id: "ROUTE2", route: "А02" },
+      ],
+    };
+
+    beforeEach(() => {
+      db.getCollection.mockReturnValue({
+        find: vi.fn().mockReturnValue([scheduledRoute, silentRoute]),
+      });
+      getArrivalTimes.mockResolvedValue([
+        {
+          tripUpdate: {
+            // 12:20, after the 12:10 timetable entry of the silent route.
+            stopTimeUpdate: [{ stopId: "MG1001", arrival: { time: Math.floor(Date.now() / 1000) + 1200 } }],
+            trip: { routeId: "ROUTE1", tripId: "TRIP1" },
+            vehicle: { id: "VH1" },
+          },
+        },
+      ]);
+      getVehiclesLocations.mockResolvedValue([mockVehicleEntity]);
+      getTrips.mockResolvedValue([mockTrip]);
+    });
+
+    it("fills the silent route from the schedule while GPS is lost", async () => {
+      isGpsLost.mockResolvedValue(true);
+
+      const result = await stopArrivalService.getTimetableForStop(twoRouteStop);
+
+      expect(result.map((a) => [a.route, a.scheduled])).toEqual([
+        ["А02", true],
+        ["А01", undefined],
+      ]);
+    });
+
+    it("leaves the live board alone while GPS works", async () => {
+      isGpsLost.mockResolvedValue(false);
+
+      const result = await stopArrivalService.getTimetableForStop(twoRouteStop);
+
+      expect(result.map((a) => a.route)).toEqual(["А01"]);
+    });
   });
 
   it("falls back to the schedule when the arrivals feed itself fails", async () => {

@@ -11,7 +11,7 @@ import {
   getTextWaitTime,
   isLowFloor,
 } from "../utils/appHelpers.ts";
-import { getArrivalTimes, getVehiclesLocations } from "./microgizService.ts";
+import { getArrivalTimes, getVehiclesLocations, isGpsLost } from "./microgizService.ts";
 import { getScheduledArrivalsForStop } from "./stopScheduleService.ts";
 import type { ScheduledArrival } from "./stopScheduleService.ts";
 
@@ -224,9 +224,18 @@ const stopArrivalService = {
     // moments a vehicle is close enough to be predicted. Falling back to the
     // published schedule keeps the stop answering the rider's actual question
     // instead of showing an empty page mid-service.
-    const timetable: StopArrival[] = liveTimetable.length
-      ? liveTimetable
-      : getScheduledArrivalsForStop(stop, routesByRouteId, { now });
+    let timetable: StopArrival[] = liveTimetable;
+    if (!liveTimetable.length) {
+      timetable = getScheduledArrivalsForStop(stop, routesByRouteId, { now });
+    } else if (await isGpsLost()) {
+      // One vehicle with working GPS must not hide every other route here.
+      const liveRoutes = new Set(liveTimetable.map((i) => i.route_id));
+      const silent = stop.transfers.filter((t) => !liveRoutes.has(t.id));
+      timetable = [
+        ...liveTimetable,
+        ...getScheduledArrivalsForStop({ ...stop, transfers: silent }, routesByRouteId, { now }),
+      ].sort((a, b) => Date.parse(a.arrival_time) - Date.parse(b.arrival_time));
+    }
 
     // arrivals_count stays the *live* count so the schedule fallback cannot
     // paper over a feed-side regression in the dashboards; schedule_fallback

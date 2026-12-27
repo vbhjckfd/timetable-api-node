@@ -22,7 +22,9 @@ paths:
         Returns upcoming vehicle arrivals at the stop identified by its
         numeric code. Data is sourced from live GTFS-RT feeds and refreshes
         every 5–10 seconds. When the live feed has no prediction for the stop,
-        the response falls back to the published timetable; those entries are
+        the response falls back to the published timetable. While vehicle GPS is
+        lost city-wide, routes without a live prediction are filled in from the
+        timetable the same way. Timetable entries are
         flagged `scheduled: true` and carry no vehicle.
       parameters:
         - $ref: '#/components/parameters/stopCode'

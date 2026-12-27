@@ -313,6 +313,32 @@ async function loadArrivalTimes(): Promise<FeedEntity[]> {
     throw err;
   }
 }
+
+const GPS_STATUS_URL = "https://eta.lad.lviv.ua/feed/status.json";
+const GPS_STATUS_TTL_MS = 30_000;
+let gpsStatus: { lost: Promise<boolean>; at: number } | null = null;
+
+// Test seam: drop the cached verdict so cases stay isolated.
+export function __resetGpsLostCache(): void {
+  gpsStatus = null;
+}
+
+/**
+ * Whether the fleet has stopped sending fresh positions (jamming during an
+ * air-raid alert, an operator outage). gtfs-eta decides, because the feeds we
+ * read from it no longer carry the vehicles it dropped. Never rejects: without
+ * a verdict GPS is assumed to work, which keeps the ordinary board.
+ */
+export function isGpsLost(): Promise<boolean> {
+  if (!gpsStatus || Date.now() - gpsStatus.at >= GPS_STATUS_TTL_MS) {
+    const lost = fetch(GPS_STATUS_URL, { signal: AbortSignal.timeout(1_000) })
+      .then(async (res) => res.ok && ((await res.json()) as { gps_lost?: boolean }).gps_lost === true)
+      .catch(() => false);
+    gpsStatus = { lost, at: Date.now() };
+  }
+  return gpsStatus.lost;
+}
+
 export async function routesThroughStop(
   stop: Pick<StopDoc, "code">,
   routesCollection: Loki.Collection<RouteDoc>,
