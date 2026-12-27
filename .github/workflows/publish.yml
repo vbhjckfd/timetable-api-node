@@ -50,4 +50,7 @@ jobs:
 
       - name: Publish to Smithery
         if: env.SMITHERY_API_KEY != ''
+        # A listing only: its API host lost its DNS record in December 2026, and
+        # that must not mark a release red after npm has published it.
+        continue-on-error: true
         run: npx --yes @smithery/cli mcp publish https://api.lad.lviv.ua/mcp -n vbhjckfd/timetable-api-node
