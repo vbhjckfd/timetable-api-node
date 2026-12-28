@@ -24,9 +24,16 @@ git reset -q --hard
 git checkout -q --detach origin/master
 npm ci --silent --no-audit --no-fund
 
-before=$(node -p 'require("./data/rail.json").trains.length')
+# Trains in force on the day of the import. Around a timetable change ElTrain
+# lists the outgoing and the incoming version of a train, so all rows overcount.
+count_trains() {
+  node -p 'const d = require("./data/rail.json"), day = d.generated_at.slice(0, 10);
+    d.trains.filter((t) => t.from <= day && day <= t.to).length'
+}
+
+before=$(count_trains)
 npm run -s rail:import
-after=$(node -p 'require("./data/rail.json").trains.length')
+after=$(count_trains)
 echo "trains: $before -> $after"
 # A real timetable change does not lose a third of the trains; a half-broken page might.
 if [ "$after" -lt $(( before * 2 / 3 )) ]; then
