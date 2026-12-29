@@ -49,6 +49,35 @@ describe("getAllRoutesAction", () => {
     );
   });
 
+  it("links the in-vehicle plate as SVG and PDF, with a preview in the header", async () => {
+    const { req, res, next } = makeReqRes();
+    await getAllRoutesAction(req, res, next);
+
+    const html = res.send.mock.calls[0][0];
+    expect(html).toContain('href="https://offline.lad.lviv.ua/route/A01">SVG</a>');
+    expect(html).toContain('href="https://pdf.lad.lviv.ua/route/A01.pdf">PDF</a>');
+    expect(html).toContain(
+      '<th><span class="hint" tabindex="0">Табличка<img class="preview" src="https://offline.lad.lviv.ua/route/T30" alt="Табличка маршруту Т30" loading="lazy"></span></th>',
+    );
+  });
+
+  it("links the key-stops plate only for a line of more than 18 stops", async () => {
+    const page = async (count) => {
+      const stops = Array.from({ length: count }, (_, i) => ({ ...mockStop, code: `${i}`, name: `Stop ${i}` }));
+      const codes = stops.map((s) => s.code);
+      const route = { ...mockRoute, stops_by_shape: { 0: codes, 1: [...codes].reverse() } };
+      db.getCollection.mockImplementation((name) => makeChainableCollection(name === "routes" ? [route] : stops));
+      const { req, res, next } = makeReqRes();
+      await getAllRoutesAction(req, res, next);
+      return res.send.mock.calls[0][0];
+    };
+
+    const long = await page(19);
+    expect(long).toContain('href="https://offline.lad.lviv.ua/route/A01?stops=key">SVG</a>');
+    expect(long).toContain('href="https://pdf.lad.lviv.ua/route/A01.pdf?stops=key">PDF</a>');
+    expect(await page(18)).not.toContain("stops=key");
+  });
+
   it("sets cache headers for Cloudflare", async () => {
     const { req, res, next } = makeReqRes();
     await getAllRoutesAction(req, res, next);

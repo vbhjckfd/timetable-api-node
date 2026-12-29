@@ -15,6 +15,10 @@ import {
 } from "../utils/appHelpers.ts";
 import type { RouteDoc, StopDoc } from "../types/domain.ts";
 
+// timetable-offline draws a separate key-stops plate (`?stops=key`) only for a line of more
+// stops than this (its KEY_STOPS); for a shorter one it is the same full plate.
+const PLATE_KEY_STOPS = 18;
+
 export default async (req: Request, res: Response, next: NextFunction) => {
   // Tagged "short" so the post-deploy cache drop in cloudbuild.yaml purges it:
   // this listing changes whenever a GTFS import adds or removes a route, and a
@@ -149,7 +153,12 @@ table td {vertical-align: top;}
 table td:first-child { width: 360px; }
 tr:nth-child(even) { background: #f3f6fa; }
 th { position: sticky; top: 0; z-index: 1000; background: #fff; border-bottom: 2px solid #ccd; }
-.gtfs-id { cursor: help; border-bottom: 1px dotted #888; }
+.gtfs-id, .hint { cursor: help; border-bottom: 1px dotted #888; }
+.hint { position: relative; }
+.hint .preview { display: none; position: absolute; top: 100%; left: 0; z-index: 10; width: 900px; max-width: 90vw; margin-top: 4px; background: #fff; border: 1px solid #ccd; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
+.hint:hover .preview, .hint:focus .preview { display: block; }
+td.plate { white-space: nowrap; }
+.key-stops { margin-top: 6px; font-size: 0.85em; color: #666; }
 .route { display: inline-block; padding: 1px 8px; border-radius: 10px; font-weight: bold; background: #eee; border: 1px solid #ccc; }
 .route[data-route^="А"] { background: #e3edfc; border-color: #9bbbe8; color: #1d4f91; }
 .route[data-route^="Т"] { background: #fde6e6; border-color: #eda4a4; color: #9b1c1c; }
@@ -396,6 +405,7 @@ ${contactBannerHtml("routes")}
 <table>
 <tr>
 <th>Маршрут</th>
+<th><span class="hint" tabindex="0">Табличка<img class="preview" src="https://offline.lad.lviv.ua/route/T30" alt="Табличка маршруту Т30" loading="lazy"></span></th>
 <th>Назва</th>
 <th>Напрямок 1</th>
 <th>Напрямок 2</th>
@@ -482,8 +492,19 @@ ${contactBannerHtml("routes")}
           .join("")}</ol></div>`
       : "";
 
+    const plateLinks = (query = "") => {
+      const name = routeNameToUrlFriendly(r.short_name);
+      return `<a target="_blank" href="https://offline.lad.lviv.ua/route/${name}${query}">SVG</a>
+            &nbsp;
+            <a target="_blank" href="https://pdf.lad.lviv.ua/route/${name}.pdf${query}">PDF</a>`;
+    };
+    const stopNames = new Set(Object.values(r.stops_by_shape).flat().map((code) => stopByCode.get(code)?.name));
+    stopNames.delete(undefined);
+    const hasKeyStopsPlate = stopNames.size > PLATE_KEY_STOPS;
+
     result += `<tr>
         <td><a target="_blank" class="route" data-route="${escapeHtml(r.short_name)}" href="https://lad.lviv.ua/route/${routeNameToUrlFriendly(r.short_name)}">${escapeHtml(r.short_name)}</a> <span class="gtfs-id" title="Внутрішній ID маршруту в GTFS-даних перевізника (route_id)">(${r.external_id})</span>${similarHtml}</td>
+        <td class="plate">${plateLinks()}${hasKeyStopsPlate ? `<div class="key-stops">Основні зупинки:<br>${plateLinks("?stops=key")}</div>` : ""}</td>
         <td>${escapeHtml(r.long_name)}</td>
         <td><ol>${stopsByShape[0]}</ol></td>
         <td><ol>${stopsByShape[1]}</ol></td>
