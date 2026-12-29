@@ -49,6 +49,18 @@ describe("getAllRoutesAction", () => {
     );
   });
 
+  it("links the in-vehicle plate as SVG and PDF, with a preview in the header", async () => {
+    const { req, res, next } = makeReqRes();
+    await getAllRoutesAction(req, res, next);
+
+    const html = res.send.mock.calls[0][0];
+    expect(html).toContain('href="https://offline.lad.lviv.ua/route/A01">SVG</a>');
+    expect(html).toContain('href="https://pdf.lad.lviv.ua/route/A01.pdf">PDF</a>');
+    expect(html).toContain(
+      '<th><span class="hint" tabindex="0">Табличка<img class="preview" src="https://offline.lad.lviv.ua/route/T30" alt="Табличка маршруту Т30" loading="lazy"></span></th>',
+    );
+  });
+
   it("sets cache headers for Cloudflare", async () => {
     const { req, res, next } = makeReqRes();
     await getAllRoutesAction(req, res, next);

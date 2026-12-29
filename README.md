@@ -556,7 +556,7 @@ All routes as a JSON array, sorted by short name.
 - **Optional:** `full=1` — raw route objects from the timetable store (trip maps, shapes, departure maps; ~9 MB) instead of the list fields.
 - **Response:** array of `{ external_id, short_name, long_name, color, type, stops_by_shape }` (~20 KB). `stops_by_shape` holds stop codes per direction, keyed `"0"` and `"1"`.
 
-(`GET /routes` returns an HTML table.)
+(`GET /routes` returns an HTML table, with links to each route's in-vehicle plate as SVG and PDF.)
 
 #### `GET /routes/static/:name`
 
