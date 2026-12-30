@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { nextState, rssItems, zaxidArticle } from "../../scripts/disruptionSources.js";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cityNews, nextState, rssItems, zaxidArticle } from "../../scripts/disruptionSources.js";
 
 const page = (article, body = "") =>
   `<html><head><script type="application/ld+json">{"@type":"Organization","name":"ZAXID.NET"}</script>` +
@@ -58,6 +58,31 @@ describe("rssItems", () => {
 
   it("throws on a feed that is not RSS", () => {
     expect(() => rssItems("<html>blocked</html>")).toThrow(/RSS/);
+  });
+});
+
+describe("cityNews", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+  const respond = (body, status) => vi.stubGlobal("fetch", async () => new Response(body, { status }));
+
+  it("warns and reports no news when Google rate-limits the runner, so the rest of the run goes on", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    respond("Too Many Requests", 429);
+    expect(await cityNews()).toEqual([]);
+    expect(log).toHaveBeenCalledWith(expect.stringMatching(/^::warning::.*429/));
+  });
+
+  it("throws on any other HTTP error", async () => {
+    respond("", 503);
+    await expect(cityNews()).rejects.toThrow(/HTTP 503/);
+  });
+
+  it("lists the news of a good response", async () => {
+    respond("<rss><item><title>Новина</title><link>https://news.google.com/a</link></item></rss>", 200);
+    expect(await cityNews()).toEqual([{ title: "Новина", link: "https://news.google.com/a", published: "" }]);
   });
 });
 

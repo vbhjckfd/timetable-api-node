@@ -5,7 +5,8 @@
 // Run: node scripts/disruptionSources.ts <state.json> <out dir>
 // Writes <out dir>/sources.md and <out dir>/routes.txt for the model, updates
 // state.json, and appends changed=true|false to $GITHUB_OUTPUT when set.
-// A source that fails or changes its layout throws, so the job fails loudly.
+// A source that fails or changes its layout throws, so the job fails loudly;
+// only a Google News rate limit is let through, as a warning.
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -121,15 +122,31 @@ export function nextState(
 
 async function get(url: string): Promise<string> {
   const res = await fetch(url, { headers: { "User-Agent": "lad.lviv.ua disruptions monitor" } });
-  if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+  if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`, { cause: res.status });
   return res.text();
 }
 
+/**
+ * City news from Google News. GitHub's shared runner IPs get rate-limited now and
+ * then: that run goes on without city news, which stays unseen for the next one.
+ */
+export async function cityNews(): Promise<NewsItem[]> {
+  let feed: string;
+  try {
+    feed = await get(CITY_NEWS_URL);
+  } catch (err) {
+    if (!(err instanceof Error) || err.cause !== 429) throw err;
+    console.log(`::warning::City news skipped this run: ${err.message}`);
+    return [];
+  }
+  return rssItems(feed);
+}
+
 async function main(statePath: string, outDir: string) {
-  const [zaxidHtml, feed, routesJson] = await Promise.all([get(ZAXID_URL), get(CITY_NEWS_URL), get(ROUTES_URL)]);
+  const [zaxidHtml, items, routesJson] = await Promise.all([get(ZAXID_URL), cityNews(), get(ROUTES_URL)]);
   const zaxid = zaxidArticle(zaxidHtml);
   const prev: MonitorState | null = existsSync(statePath) ? JSON.parse(readFileSync(statePath, "utf8")) : null;
-  const { changed, fresh, state } = nextState(prev, { modified: zaxid.modified, items: rssItems(feed) });
+  const { changed, fresh, state } = nextState(prev, { modified: zaxid.modified, items });
 
   mkdirSync(outDir, { recursive: true });
   const routes = (JSON.parse(routesJson) as { short_name: string; type: string; long_name: string }[])
