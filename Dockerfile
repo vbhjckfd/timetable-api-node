@@ -38,6 +38,12 @@ RUN wget -S --spider "https://track.ua-gis.com/gtfs/lviv/static.zip" 2>&1 \
 
 RUN node ./gtfs-import.ts && node ./scripts/slim-gtfs-db.ts
 
+# Regional buses are an extra: without their feed the city data still ships and
+# /stops/:code/regional answers 503. The directory copies whether or not the
+# file was written; a COPY of a missing file would fail the build.
+RUN mkdir regional && { node ./scripts/regionalTimetable.ts && mv database/regionalTimetable.json regional/ \
+  || echo "WARNING: no regional timetable in this build"; }
+
 FROM node:26-alpine
 
 # ENV does not cross a build stage: without this the runtime container ran on
@@ -56,6 +62,7 @@ COPY . ./
 COPY --from=deps /usr/src/app/node_modules ./node_modules
 COPY --from=data /usr/src/app/database/Timetable ./database/Timetable
 COPY --from=data /usr/src/app/database/gtfs ./database/gtfs
+COPY --from=data /usr/src/app/regional/ ./database/
 COPY --from=data /usr/src/app/last-modified.txt ./last-modified.txt
 
 HEALTHCHECK --interval=60s --timeout=15s --start-period=30s --retries=3 CMD wget -q --spider http://localhost:8080/health

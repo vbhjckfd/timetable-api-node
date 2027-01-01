@@ -20,6 +20,7 @@ import getClosestStopsAction from "./actions/getClosestStopsAction.ts";
 import getSingleStopAction from "./actions/getSingleStopAction.ts";
 import getStopTimetableAction from "./actions/getStopTimetableAction.ts";
 import getStopStaticDataAction from "./actions/getStopStaticDataAction.ts";
+import getStopRegionalAction from "./actions/getStopRegionalAction.ts";
 import getAllStopsAction from "./actions/getAllStopsAction.ts";
 import routeInfoDynamicAction from "./actions/routeDynamicInfoAction.ts";
 import routeInfoStaticAction from "./actions/routeStaticInfoAction.ts";
@@ -167,6 +168,7 @@ app.use(globalRateLimiter);
 
 app.get("/stops/:code/timetable", stopDataRateLimiter, validateStopCode, getStopTimetableAction);
 app.get("/stops/:code/static", validateStopCode, getStopStaticDataAction);
+app.get("/stops/:code/regional", validateStopCode, getStopRegionalAction);
 app.get("/stops/:code", stopDataRateLimiter, validateStopCode, getSingleStopAction);
 app.get("/stops.json", getAllStopsAction);
 app.get("/stops", getAllStopsAction);

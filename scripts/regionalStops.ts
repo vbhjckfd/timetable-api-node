@@ -14,6 +14,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { StopMatch } from "../services/regionalService.ts";
 import type { LatLng } from "../types/domain.ts";
 import { distanceMeters } from "../utils/appHelpers.ts";
 
@@ -42,18 +43,6 @@ export interface RegionalStop {
   lng: number;
   /** Heading of each shape a bus can be boarded on here. */
   shapes: Map<string, number>;
-}
-
-export interface StopMatch {
-  stop_id: string;
-  stop_name: string;
-  code: number;
-  name: string;
-  meters: number;
-  /** "pole": the bus stops at this pole. "station": it leaves from a bus station nearby. */
-  kind: "pole" | "station";
-  /** Only these shapes (trips.txt shape_id) use this pole; absent when all do. */
-  shapes?: string[];
 }
 
 export interface Unmatched {
@@ -154,7 +143,7 @@ export function mainHeadings(ways: { heading: number; trips: number }[]): number
 
 type Row = Record<string, string>;
 
-function readCsv(zip: string, file: string): Row[] {
+export function readCsv(zip: string, file: string): Row[] {
   const text = execFileSync("unzip", ["-p", zip, file], { maxBuffer: 1e9 }).toString("utf8").replace(/^\uFEFF/, "");
   const cells = (line: string) =>
     line.includes('"')
@@ -237,18 +226,20 @@ async function get(url: string): Promise<Response> {
   return res;
 }
 
+/** Saves a region's static feed into a directory; returns the zip's path. */
+export async function downloadFeed(region: "lviv" | "loda", dir: string): Promise<string> {
+  const zip = join(dir, `${region}.zip`);
+  writeFileSync(zip, Buffer.from(await (await get(`https://track.ua-gis.com/gtfs/${region}/static.zip`)).arrayBuffer()));
+  return zip;
+}
+
 async function main(outPath: string): Promise<void> {
   const dir = mkdtempSync(join(tmpdir(), "regional-stops-"));
   try {
-    const feed = async (region: string) => {
-      const zip = join(dir, `${region}.zip`);
-      writeFileSync(zip, Buffer.from(await (await get(`https://track.ua-gis.com/gtfs/${region}/static.zip`)).arrayBuffer()));
-      return readVisits(zip);
-    };
     const [lad, city, regional] = await Promise.all([
       get("https://api.lad.lviv.ua/stops.json").then((r) => r.json() as Promise<LadStop[]>),
-      feed("lviv"),
-      feed("loda"),
+      downloadFeed("lviv", dir).then(readVisits),
+      downloadFeed("loda", dir).then(readVisits),
     ]);
     const { matches, unmatched } = matchRegionalStops(cityPoles(lad, city), regionalStops(regional));
     if (!matches.length) throw new Error("No regional stop matched: a feed is empty or has changed");

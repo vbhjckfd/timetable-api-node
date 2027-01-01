@@ -14,6 +14,7 @@ Live GTFS-RT feed: vehicle positions, stop arrivals with ETAs, route shapes, and
 
 - `GET /stops/{code}/timetable` — Live arrivals at a stop (refresh every 5–10 s). Stop codes are the numeric codes printed on physical signage (e.g. 707).
 - `GET /stops/{code}/static` — Static stop info: name, coordinates, connecting routes.
+- `GET /stops/{code}/regional?date=…` — Regional (oblast) buses leaving from a city stop, or from a bus station beside it, on a day. Timetable only (no live times, city tickets not valid).
 - `GET /closest?latitude=…&longitude=…&radius=…` — Stops within radius metres of a coordinate (use this to resolve an address to stop codes).
 - `GET /routes/static/{name}` — Route stop list, departure times, and polyline shape for both directions.
 - `GET /routes/dynamic/{name}` — Live vehicle positions on a route.

@@ -325,6 +325,65 @@ paths:
         '400':
           description: "`stop` is not a numeric code."
 
+  /stops/{code}/regional:
+    get:
+      operationId: getStopRegional
+      summary: Regional (oblast) buses to board at a city stop on a day
+      description: Timetable only, no live times. City tickets are not valid on these buses.
+      parameters:
+        - name: code
+          in: path
+          required: true
+          description: Numeric stop code printed on the stop's sign.
+          schema:
+            type: integer
+        - name: date
+          in: query
+          required: false
+          description: Lviv calendar date, YYYY-MM-DD. Default today.
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: The day's departures, in time order; empty when none run.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: integer }
+                  date: { type: string, format: date }
+                  departures:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        time: { type: string, description: "Scheduled departure, HH:MM." }
+                        route: { type: string, description: Route number; not unique across the oblast. }
+                        route_id: { type: string }
+                        route_name: { type: string }
+                        headsign: { type: string }
+                        carrier: { type: string }
+                        trip_id: { type: string }
+                        boarding:
+                          type: object
+                          description: Where to board.
+                          properties:
+                            kind:
+                              type: string
+                              enum: [pole, station]
+                              description: "`pole`: at this stop. `station`: at the named bus station nearby."
+                            name: { type: string }
+                            meters: { type: integer }
+                required: [code, date, departures]
+        '400':
+          description: Malformed stop code or date.
+        '404':
+          description: No such stop.
+        '503':
+          description: The running build has no regional timetable.
+
   /rail:
     get:
       operationId: getRail
