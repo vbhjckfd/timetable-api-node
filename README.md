@@ -613,6 +613,14 @@ Suburban trains («Міська електричка») at the railway stations 
 - `/rail/stations/{id}` **response:** `{ date, station, calls, changes }`. Each call: `{ number, route, days, arrival, departure, stops, change }`, in time order, only trains to board here (a train whose last call in the zone is this station is left out); `stops` are the train's calls inside the city; `change` is the override id that added it. 404 for a station outside the list.
 - `GET /rail/gtfs.zip`: the same timetable as a **GTFS static** feed (agency Львівська залізниця, `route_type` 2), for trip planners such as OpenTripPlanner, MOTIS or Transitous to combine with the city feed. Each trip is the train's part inside the city only; trains with one city stop and trains run «за вказівкою» are left out. Cancellations from `railOverrides.json` become `calendar_dates` removals, extra trains become trips of their own. Built once per process ([`services/railGtfs.ts`](services/railGtfs.ts)); cached 6 h at the CDN. No GTFS-RT: there is no live source for these trains.
 
+#### Regional bus stops (data only, no endpoint yet)
+
+[`data/regionalStops.json`](data/regionalStops.json) maps stops of the oblast's bus feed (`track.ua-gis.com/gtfs/loda`) to lad stop codes, for showing both networks on one board. Written by `npm run regional:stops` ([`scripts/regionalStops.ts`](scripts/regionalStops.ts)): rerun it when either feed's stops change, review the diff and commit.
+
+- `kind: "pole"`: the bus stops at this pole, chosen by distance and direction of travel. `kind: "station"`: it leaves from a bus station `meters` away, so one station is listed at several codes.
+- `shapes`, when present, are the only `shape_id`s that use the pole; the rest of that stop's buses go the other way.
+- Never match the feeds by stop code: the same code names unrelated stops.
+
 #### `GET /trip?from_stop_id={code}&to_lat={lat}&to_lng={lng}&arrive_by={HH:MM}`
 
 Routes from one place to another, direct or with one interchange: the `find_routes_between` MCP tool over REST, same arguments as query parameters and the same payload. Not cached.
