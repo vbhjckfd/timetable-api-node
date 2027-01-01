@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildRegionalTimetable, regionalDepartures } from "../../services/regionalService.js";
+import { buildRegionalTimetable, regionalDepartures, regionalRouteNumber } from "../../services/regionalService.js";
 
 const MATCHES = [
   { stop_id: "S", stop_name: "Львів АС - 2 (02132)", code: 601, name: "Автостанція №2", meters: 182, kind: "station" },
@@ -104,5 +104,14 @@ describe("regionalDepartures", () => {
 
   it("answers null without a timetable, which is not the same as no buses", () => {
     expect(regionalDepartures(601, MONDAY, null, MATCHES)).toBeNull();
+  });
+});
+
+describe("regionalRouteNumber", () => {
+  it("knows every route of the feed, also those that call at no lad stop", () => {
+    const data = build({ trips: [trip("t1")], calls: [call("t1", 1, "X", "06:00:00"), call("t1", 2, "Y", "07:00:00")] });
+    expect(regionalRouteNumber("1", data)).toBe("681");
+    expect(regionalRouteNumber("2", data)).toBeUndefined();
+    expect(regionalRouteNumber("1", null)).toBeUndefined();
   });
 });

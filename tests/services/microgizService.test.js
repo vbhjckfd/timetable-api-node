@@ -27,6 +27,8 @@ import {
   getTimeOfLastStaticUpdate,
   getVehiclesLocations,
   getArrivalTimes,
+  getRegionalVehicles,
+  __resetRegionalVehiclesCache,
   routesThroughStop,
   __resetVehiclesCache,
   __resetArrivalsCache,
@@ -37,6 +39,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   __resetVehiclesCache();
   __resetArrivalsCache();
+  __resetRegionalVehiclesCache();
 });
 
 describe("getTimeOfLastStaticUpdate", () => {
@@ -510,5 +513,39 @@ describe("routesThroughStop", () => {
     );
 
     expect(result.map((r) => r.id)).toEqual(["EXT1", "EXT2"]);
+  });
+});
+
+describe("getRegionalVehicles", () => {
+  const good = () => ({
+    ok: true,
+    headers: { get: vi.fn().mockReturnValue("8") },
+    arrayBuffer: vi.fn().mockResolvedValue(new ArrayBuffer(8)),
+  });
+
+  it("reads the regional feed", async () => {
+    fetchMock.mockResolvedValue(good());
+    GtfsRealtimeBindings.transit_realtime.FeedMessage.decode.mockReturnValue({ entity: [{ id: "4932" }] });
+    expect(await getRegionalVehicles()).toEqual([{ id: "4932" }]);
+    expect(fetchMock.mock.calls[0][0]).toBe("https://track.ua-gis.com/gtfs/loda/vehicle_position");
+  });
+
+  it("answers with no buses after one failed try, and rests before the next", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    fetchMock.mockClear();
+    fetchMock.mockResolvedValue({ ok: false, status: 503 });
+    expect(await getRegionalVehicles()).toEqual([]);
+    expect(await getRegionalVehicles()).toEqual([]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the last positions through a failed download", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    fetchMock.mockResolvedValueOnce(good());
+    GtfsRealtimeBindings.transit_realtime.FeedMessage.decode.mockReturnValue({ entity: [{ id: "4932" }] });
+    await getRegionalVehicles();
+    vi.spyOn(Date, "now").mockReturnValue(Date.now() + 15_001);
+    fetchMock.mockResolvedValue({ ok: false, status: 503 });
+    expect(await getRegionalVehicles()).toEqual([{ id: "4932" }]);
   });
 });

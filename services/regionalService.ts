@@ -74,12 +74,10 @@ export function buildRegionalTimetable(feed: Record<string, Row[]>, matches: Sto
   for (const s of feed["stop_times.txt"]) last.set(s.trip_id, Math.max(last.get(s.trip_id) ?? 0, Number(s.stop_sequence)));
 
   const calls: RegionalTimetable["calls"] = Object.fromEntries(matches.map((m) => [m.stop_id, []]));
-  const used = new Set<string>();
   for (const s of feed["stop_times.txt"]) {
     const t = trips.get(s.trip_id);
     // A bus that ends its run here cannot be boarded.
     if (!t || !calls[s.stop_id] || Number(s.stop_sequence) === last.get(s.trip_id)) continue;
-    used.add(t.route_id);
     calls[s.stop_id].push({
       time: s.departure_time.padStart(8, "0").slice(0, 5),
       trip: t.trip_id,
@@ -101,9 +99,10 @@ export function buildRegionalTimetable(feed: Record<string, Row[]>, matches: Sto
   }
 
   const routes = Object.fromEntries(
-    feed["routes.txt"]
-      .filter((r) => used.has(r.route_id))
-      .map((r) => [r.route_id, { number: r.route_short_name, name: r.route_long_name, carrier: carriers.get(r.agency_id) ?? "" }]),
+    feed["routes.txt"].map((r) => [
+      r.route_id,
+      { number: r.route_short_name, name: r.route_long_name, carrier: carriers.get(r.agency_id) ?? "" },
+    ]),
   );
   return { routes, services, calls };
 }
@@ -120,6 +119,11 @@ const dayBefore = (date: string): string => new Date(Date.parse(`${date}T00:00:0
 const TIMETABLE: RegionalTimetable | null = existsSync(REGIONAL_TIMETABLE_PATH)
   ? JSON.parse(readFileSync(REGIONAL_TIMETABLE_PATH, "utf8"))
   : null;
+
+/** The number on a regional bus by its route_id; undefined for an unknown route or without a timetable. */
+export function regionalRouteNumber(routeId: string, timetable: RegionalTimetable | null = TIMETABLE): string | undefined {
+  return timetable?.routes[routeId]?.number;
+}
 
 /**
  * The regional buses to board at a lad stop on a date (Lviv calendar day), in

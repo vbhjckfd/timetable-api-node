@@ -261,6 +261,15 @@ paths:
           schema:
             type: number
             format: double
+        - name: regional
+          in: query
+          required: false
+          description: >
+            `1` adds the oblast's regional (suburban and intercity) buses, marked
+            `regional: true`. Their `id` and `routeId` work in no other endpoint.
+          schema:
+            type: string
+            enum: ["1"]
       responses:
         '200':
           description: Nearby active vehicles.
@@ -1112,6 +1121,9 @@ components:
       properties:
         id:
           type: string
+        regional:
+          type: boolean
+          description: Present and true on regional buses only, see the `regional` parameter.
         route:
           type: string
           example: "5"

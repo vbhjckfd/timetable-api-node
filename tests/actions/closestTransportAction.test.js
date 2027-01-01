@@ -6,6 +6,11 @@ vi.mock("../../connections/timetableSqliteDb.js", () => ({
 
 vi.mock("../../services/microgizService.js", () => ({
   getVehiclesLocations: vi.fn(),
+  getRegionalVehicles: vi.fn(),
+}));
+
+vi.mock("../../services/regionalService.js", () => ({
+  regionalRouteNumber: (id) => ({ 2193: "133А" })[id],
 }));
 
 vi.mock("../../utils/appHelpers.js", async (importOriginal) => {
@@ -27,7 +32,7 @@ vi.mock("gtfs", () => ({
 
 import closestTransportAction from "../../actions/closestTransportAction.js";
 import db from "../../connections/timetableSqliteDb.js";
-import { getVehiclesLocations } from "../../services/microgizService.js";
+import { getRegionalVehicles, getVehiclesLocations } from "../../services/microgizService.js";
 import { getTrips } from "gtfs";
 
 const TARGET_LAT = 49.845;
@@ -170,5 +175,63 @@ describe("closestTransportAction", () => {
         }),
       ]),
     );
+  });
+});
+
+describe("closestTransportAction with regional=1", () => {
+  const bus = (id, { age = 30, trip = "21855_3_1", route = "2193", latitude = TARGET_LAT } = {}) => ({
+    vehicle: {
+      vehicle: { id, licensePlate: "BC2667AA" },
+      position: { latitude, longitude: TARGET_LON, bearing: 197, speed: 3 },
+      trip: { routeId: route, tripId: trip },
+      timestamp: Math.floor(Date.now() / 1000) - age,
+    },
+  });
+  const query = { latitude: String(TARGET_LAT), longitude: String(TARGET_LON) };
+  const ask = async (q) => {
+    const res = makeRes();
+    await closestTransportAction({ query: q }, res, vi.fn());
+    return res.send.mock.calls[0][0];
+  };
+
+  beforeEach(() => {
+    db.getCollection.mockReturnValue({ find: vi.fn().mockReturnValue([mockRoute]) });
+    getVehiclesLocations.mockResolvedValue([nearVehicleEntity]);
+    getTrips.mockResolvedValue([mockTrip]);
+  });
+
+  it("adds the regional buses nearby, marked, under ids no city vehicle has", async () => {
+    getRegionalVehicles.mockResolvedValue([bus("4932"), bus("far", { latitude: TARGET_LAT + 0.05 })]);
+    const result = await ask({ ...query, regional: "1" });
+    expect(result.map((v) => v.id)).toEqual(["VH1", "regional-4932"]);
+    expect(result[1]).toEqual({
+      id: "regional-4932",
+      regional: true,
+      color: "#6b6b6b",
+      text_color: "#FFFFFF",
+      route: "133А",
+      vehicle_type: "bus",
+      routeId: "2193",
+      direction: null,
+      location: [TARGET_LAT, TARGET_LON],
+      bearing: 197,
+      speed: 3,
+      lowfloor: false,
+    });
+  });
+
+  it("leaves out parked buses, old fixes and unknown routes", async () => {
+    getRegionalVehicles.mockResolvedValue([
+      bus("no trip", { trip: "" }),
+      bus("old", { age: 301 }),
+      bus("unknown", { route: "9" }),
+      bus("ok", { age: 290 }),
+    ]);
+    expect((await ask({ ...query, regional: "1" })).map((v) => v.id)).toEqual(["VH1", "regional-ok"]);
+  });
+
+  it("does not touch the regional feed for clients that did not ask", async () => {
+    expect((await ask(query)).map((v) => v.id)).toEqual(["VH1"]);
+    expect(getRegionalVehicles).not.toHaveBeenCalled();
   });
 });

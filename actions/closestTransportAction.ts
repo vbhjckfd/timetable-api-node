@@ -1,5 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
-import { getVehiclesLocations } from "../services/microgizService.ts";
+import { getRegionalVehicles, getVehiclesLocations } from "../services/microgizService.ts";
+import type { VehicleEntity } from "../services/microgizService.ts";
+import { regionalRouteNumber } from "../services/regionalService.ts";
 import {
   getRouteColor,
   getRouteTextColor,
@@ -13,6 +15,32 @@ import db from "../connections/timetableSqliteDb.ts";
 import { getTrips } from "gtfs";
 import type { Trip } from "gtfs";
 import type { RouteDoc } from "../types/domain.ts";
+
+/** The city bus sign in grey: same shape, not a city route. */
+const REGIONAL_COLOR = "#6b6b6b";
+/** The regional feed keeps buses for days after their last fix. */
+const REGIONAL_FIX_MAX_AGE_SEC = 5 * 60;
+
+/** A regional bus in the shape of a city vehicle; null when it is parked, silent or of an unknown route. */
+function regionalVehicle({ vehicle: { vehicle, position, trip, timestamp } }: VehicleEntity) {
+  const number = regionalRouteNumber(trip.routeId);
+  if (!trip.tripId || !number || Date.now() / 1000 - Number(timestamp) > REGIONAL_FIX_MAX_AGE_SEC) return null;
+  return {
+    // The two feeds number their vehicles independently.
+    id: `regional-${vehicle.id}`,
+    regional: true,
+    color: REGIONAL_COLOR,
+    text_color: "#FFFFFF",
+    route: number,
+    vehicle_type: "bus",
+    routeId: trip.routeId,
+    direction: null,
+    location: [position.latitude, position.longitude],
+    bearing: position.bearing,
+    speed: position.speed ?? null,
+    lowfloor: false,
+  };
+}
 
 export default async (req: Request, res: Response, next: NextFunction) => {
   const latitude = parseFloat(req.query.latitude as string);
@@ -37,7 +65,12 @@ export default async (req: Request, res: Response, next: NextFunction) => {
       );
     return;
   }
-  const vehiclesRaw = await getVehiclesLocations();
+  const [vehiclesRaw, regionalRaw] = await Promise.all([
+    getVehiclesLocations(),
+    req.query.regional === "1" ? getRegionalVehicles() : [],
+  ]);
+  const isNear = ({ vehicle: { position } }: VehicleEntity) =>
+    distanceMeters(position.latitude, position.longitude, latitude, longitude) < radiusMeters;
 
   const routes: Record<string, RouteDoc> = Object.fromEntries(
     db.getCollection<RouteDoc>("routes").find({}).map((r) => [r.external_id, r]),
@@ -45,10 +78,7 @@ export default async (req: Request, res: Response, next: NextFunction) => {
 
   const vehicles = vehiclesRaw
     .filter((i) => !!routes[i.vehicle.trip.routeId])
-    .filter((i) => {
-      const position = i.vehicle.position;
-      return distanceMeters(position.latitude, position.longitude, latitude, longitude) < radiusMeters;
-    });
+    .filter(isNear);
 
   const tripsRaw = await getTrips({
     trip_id: vehicles.map((v) => v.vehicle.trip.tripId).filter((n) => n),
@@ -75,5 +105,8 @@ export default async (req: Request, res: Response, next: NextFunction) => {
     };
   });
 
-  res.set("Cache-Control", `public, s-maxage=5`).set("Cache-Tag", "short").send(result);
+  res.set("Cache-Control", `public, s-maxage=5`).set("Cache-Tag", "short").send([
+    ...result,
+    ...regionalRaw.filter(isNear).map(regionalVehicle).filter((v) => v !== null),
+  ]);
 };

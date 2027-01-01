@@ -99,7 +99,7 @@ function decodeFeed(bytes: Uint8Array, url: string): transit_realtime.IFeedMessa
   }
 }
 
-type FeedName = "vehicle_positions" | "trip_updates";
+type FeedName = "vehicle_positions" | "trip_updates" | "regional_vehicle_positions";
 
 /** Fix time of one entity: the vehicle's GPS fix, or when its predictions were made. */
 function entityTimestamp(entity: FeedEntity): number {
@@ -144,9 +144,14 @@ function recordFeedFreshness(
 }
 
 /** Downloads and decodes one feed, recording its freshness. */
-async function loadFeed(feed: FeedName, url: string, retries: number): Promise<FeedEntity[]> {
+async function loadFeed(
+  feed: FeedName,
+  url: string,
+  retries: number,
+  options: RequestInit = {},
+): Promise<FeedEntity[]> {
   const started = performance.now();
-  const { bytes, headers } = await fetchBytes(url, {}, retries);
+  const { bytes, headers } = await fetchBytes(url, options, retries);
   // A FeedMessage always decodes with an entity list, empty or not.
   const message = decodeFeed(bytes, url);
   recordFeedFreshness(feed, message, headers, performance.now() - started);
@@ -205,6 +210,7 @@ const FEED_SERVE_STALE_MS = 8_000;
 const CACHE_AGE_ATTRIBUTE: Record<FeedName, string> = {
   vehicle_positions: "vehiclePositionsCacheAgeMs",
   trip_updates: "tripUpdatesCacheAgeMs",
+  regional_vehicle_positions: "regionalVehiclePositionsCacheAgeMs",
 };
 
 function reuseOrLoad<T>(
@@ -265,6 +271,45 @@ async function loadVehiclesLocations(): Promise<VehicleEntity[]> {
     }
     throw err;
   }
+}
+
+const REGIONAL_VEHICLES_URL = "https://track.ua-gis.com/gtfs/loda/vehicle_position";
+let regionalVehiclesCache: FeedCache<VehicleEntity> | null = null;
+let regionalVehiclesInFlight: Promise<VehicleEntity[]> | null = null;
+
+// Test seam: drop the in-memory fallback so cases stay isolated.
+export function __resetRegionalVehiclesCache(): void {
+  regionalVehiclesCache = null;
+  regionalVehiclesInFlight = null;
+}
+
+/**
+ * The oblast's regional buses. An extra on top of the city's vehicles, so it
+ * never rejects and never holds a request for long: one short try, and after a
+ * failure the last positions (callers drop old fixes) until the next refresh.
+ */
+export function getRegionalVehicles(): Promise<VehicleEntity[]> {
+  return reuseOrLoad(
+    "regional_vehicle_positions",
+    regionalVehiclesCache,
+    regionalVehiclesInFlight,
+    loadRegionalVehicles,
+    (p) => {
+      regionalVehiclesInFlight = p;
+    },
+  );
+}
+
+async function loadRegionalVehicles(): Promise<VehicleEntity[]> {
+  let entities = regionalVehiclesCache?.entities ?? [];
+  try {
+    const signal = AbortSignal.timeout(2_000);
+    entities = (await loadFeed("regional_vehicle_positions", REGIONAL_VEHICLES_URL, 0, { signal })) as VehicleEntity[];
+  } catch (err) {
+    console.warn(`getRegionalVehicles failed: ${(err as Error).message}`);
+  }
+  regionalVehiclesCache = { entities, at: Date.now() };
+  return entities;
 }
 
 // Last good arrival feed. Arrivals carry absolute timestamps and callers drop
